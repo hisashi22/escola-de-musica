@@ -2,7 +2,7 @@
 
 Sistema desktop para substituir a gestão em caderno de uma escola de música: alunos, professores, instrumentos físicos, instrumentos estudados, turmas/aulas, mensalidades/pagamentos, empréstimos, produtos para revenda, tradução, CEP e lembretes.
 
-**Status atual:** etapas 0 a 6 concluídas e validadas. Evidência final em [`docs/verificacao-final.md`](docs/verificacao-final.md); próximos passos dependem da equipe (PR, `willcotil` e confirmações em `docs/decisoes-abertas.md`). Ver também [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
+**Status atual:** etapas 0 a 6 concluídas e validadas. Evidência final em [`docs/verificacao-final.md`](docs/verificacao-final.md); próximos passos dependem da equipe (PR, `willcotil` e confirmações restantes em `docs/decisoes-abertas.md`; itens 17–19 já fechados nas decisões 50–52). Ver também [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
 
 ## Documentação
 

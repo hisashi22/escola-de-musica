@@ -197,3 +197,15 @@ O `UNIQUE(aula_id, aluno_id)` de `lembretes_log` é a última linha de defesa; o
 ## 49. Handlers de integração usam o mesmo bloqueio de segurança
 
 `registrarAsync` replica sessão, RBAC e escopo de `registrar`, mas envolve a Promise com `responderAsync`. Assim `cep`, `cotação`, `tradução` e `lembrete` não viram porta dos fundos: são canais assíncronos com o mesmo `Resposta<T>` discriminado e os mesmos códigos de erro dos handlers síncronos.
+
+## 50. Escopo do professor no cadastro de aluno (confirmado)
+
+Item 17 de `docs/decisoes-abertas.md` confirmado pelo Hisashi em 28/11/2026. Mantém a decisão 38 sem alteração de código: professor pode cadastrar aluno sem turma, mas `obter`/`editar` só alcançam alunos com matrícula ativa em turma própria (e `excluir` segue negado). A interface da Anna pode expor "Novo aluno" para professor, desde que as telas de edição respeitem o escopo devolvido pelo service. Se a escola mudar de ideia, basta remover `criar` da matriz em `permissoes.ts` e ajustar `tests/seguranca.test.ts`.
+
+## 51. Sem exclusão de pagamento pela recepcionista (confirmado)
+
+Item 18 confirmado pelo Hisashi em 28/11/2026. `pagamento:excluir` continua negado a todos os perfis exceto `admin`. Se o caixa precisar corrigir um lançamento, a forma segura é um novo pagamento de valor negativo (ou, no futuro, um canal `pagamento:estornar` com auditoria) — nunca apagar o registro original com FKs financeiras `RESTRICT`. A Anna não deve expor "Excluir pagamento" para recepcionista e a Ana Júlia deve desenhar o fluxo de correção com essa regra.
+
+## 52. Dry-run conta como enviada, mas sinalizada (confirmado)
+
+Item 19 confirmado pelo Hisashi em 28/11/2026. `enviadas` em `ResumoLembretesDTO` inclui simulações, distinguidas por `dryRun: true` no nível do resumo, sem custo de mensagem. O painel da Anna pode separar visualmente usando essa flag e a Ana Júlia pode validar o fluxo de consentimento sem confundir simulação com disparo real. Contador separado seria mudança de contrato — exigiria nova decisão antes de alterar o DTO.

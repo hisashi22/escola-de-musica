@@ -12,6 +12,7 @@ Data: 2026-11-28. Branch: `feat/backend-arquitetura-hisashi`.
 | `359f9cc` | CRUD e regras de negócio |
 | `cbe3997` | autenticação, sessão, RBAC e validação |
 | `28fd282` | adaptadores das quatro APIs e agendador |
+| `9f50b74` | testes de ponta a ponta pelo IPC e relatório final |
 
 ## Comandos executados
 
@@ -38,4 +39,4 @@ Além disso: isolamento entre `webContents.id`, bloqueio após 5 falhas em 15 mi
 
 - PR para `main` é manual porque `gh` não está instalado: https://github.com/hisashi22/escola-de-musica/pull/new/feat/backend-arquitetura-hisashi
 - `willcotil` será adicionado conforme combinado.
-- Confirmações pendentes em `docs/decisoes-abertas.md`: itens 17, 18 e 19.
+- Itens 17, 18 e 19 confirmados pelo Hisashi em 28/11/2026 e fechados como decisões 50, 51 e 52 em `docs/decisoes.md`; os demais defaults seguem como sugestões em `docs/decisoes-abertas.md`.
