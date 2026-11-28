@@ -70,3 +70,195 @@ export const metodoPagamentoSchema = z.enum(['pix', 'dinheiro', 'cartao', 'bolet
 export const estadoInstrumentoSchema = z.enum(['otimo', 'bom', 'regular', 'danificado']);
 export const tipoInstrumentoSchema = z.enum(['cordas', 'teclas', 'sopro', 'percussao', 'outro']);
 export const tipoTurmaSchema = z.enum(['individual', 'grupo']);
+
+/** Schemas de entrada do CRUD. `.strict()` rejeita campos extras enviados ao IPC. */
+const textoObrigatorio = z.string().trim().min(1).max(200);
+const textoOpcional = z.string().trim().max(200).optional();
+const inteiroPositivo = z.number().int().positive();
+const inteiroNaoNegativo = z.number().int().nonnegative();
+
+export const criarAlunoSchema = z
+  .object({
+    nome: textoObrigatorio,
+    email: emailSchema.optional(),
+    telefone: textoOpcional,
+    cep: cepSchema,
+    logradouro: textoObrigatorio,
+    numero: textoObrigatorio,
+    complemento: textoOpcional,
+    bairro: textoObrigatorio,
+    cidade: textoObrigatorio,
+    uf: ufSchema,
+    optInLembrete: z.boolean().default(false),
+    telegramChatId: z.string().trim().min(1).max(64).optional()
+  })
+  .strict();
+
+export const atualizarAlunoSchema = criarAlunoSchema.partial().extend({ id: idSchema }).strict();
+
+export const criarProfessorSchema = z
+  .object({
+    nome: textoObrigatorio,
+    email: emailSchema.optional(),
+    telefone: textoOpcional,
+    especialidade: textoObrigatorio
+  })
+  .strict();
+
+export const atualizarProfessorSchema = criarProfessorSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const criarInstrumentoSchema = z
+  .object({
+    nome: textoObrigatorio,
+    categoria: tipoInstrumentoSchema,
+    numeroSerie: textoOpcional,
+    estado: estadoInstrumentoSchema,
+    disponivel: z.boolean().default(true)
+  })
+  .strict();
+
+export const atualizarInstrumentoSchema = criarInstrumentoSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const criarInstrumentoEstudoSchema = z
+  .object({ nome: textoObrigatorio, descricao: textoOpcional })
+  .strict();
+
+export const atualizarInstrumentoEstudoSchema = criarInstrumentoEstudoSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const criarTurmaSchema = z
+  .object({
+    nome: textoObrigatorio,
+    professorId: idSchema,
+    instrumentoEstudoSugeridoId: idSchema.optional(),
+    tipo: tipoTurmaSchema,
+    diaSemana: z.number().int().min(1).max(7),
+    horario: horaSchema,
+    capacidade: z.number().int().positive().max(100)
+  })
+  .strict();
+
+export const atualizarTurmaSchema = criarTurmaSchema.partial().extend({ id: idSchema }).strict();
+
+export const criarMatriculaSchema = z
+  .object({
+    alunoId: idSchema,
+    turmaId: idSchema,
+    instrumentoEstudoId: idSchema,
+    dataMatricula: dataIsoSchema
+  })
+  .strict();
+
+export const atualizarMatriculaSchema = criarMatriculaSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const criarAulaSchema = z
+  .object({
+    turmaId: idSchema,
+    data: dataIsoSchema,
+    horario: horaSchema,
+    status: statusAulaSchema.default('agendada')
+  })
+  .strict();
+
+export const atualizarAulaSchema = criarAulaSchema.partial().extend({ id: idSchema }).strict();
+
+export const alterarStatusAulaSchema = z
+  .object({ id: idSchema, status: statusAulaSchema })
+  .strict();
+
+export const criarMensalidadeSchema = z
+  .object({
+    alunoId: idSchema,
+    competencia: competenciaSchema,
+    valorCents: inteiroPositivo,
+    vencimento: dataIsoSchema
+  })
+  .strict();
+
+export const atualizarMensalidadeSchema = criarMensalidadeSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const criarPagamentoSchema = z
+  .object({
+    mensalidadeId: idSchema,
+    valorPagoCents: inteiroPositivo,
+    dataPagamento: dataIsoSchema,
+    metodo: metodoPagamentoSchema,
+    observacao: textoOpcional
+  })
+  .strict();
+
+export const atualizarPagamentoSchema = criarPagamentoSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const criarEmprestimoSchema = z
+  .object({
+    instrumentoId: idSchema,
+    alunoId: idSchema,
+    responsavelUsuarioId: idSchema.optional(),
+    dataSaida: dataIsoSchema,
+    observacao: textoOpcional
+  })
+  .strict();
+
+export const atualizarEmprestimoSchema = criarEmprestimoSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const devolverEmprestimoSchema = z
+  .object({ id: idSchema, dataDevolucao: dataIsoSchema.optional() })
+  .strict();
+
+export const criarProdutoSchema = z
+  .object({
+    nome: textoObrigatorio,
+    precoUsdCents: inteiroNaoNegativo.optional(),
+    margemBps: z.number().int().min(0).max(10_000).default(0),
+    estoque: inteiroNaoNegativo.default(0)
+  })
+  .strict();
+
+export const atualizarProdutoSchema = criarProdutoSchema
+  .partial()
+  .extend({ id: idSchema })
+  .strict();
+
+export const recalcularPrecoSchema = z
+  .object({
+    id: idSchema,
+    novaCotacaoMicros: inteiroPositivo.optional(),
+    justificativa: z.string().trim().min(3).max(500).optional()
+  })
+  .strict();
+
+export const criarUsuarioSchema = z
+  .object({
+    professorId: idSchema.optional(),
+    nome: textoObrigatorio,
+    email: emailSchema,
+    perfil: perfilSchema,
+    ativo: z.boolean().default(true),
+    senha: senhaSchema
+  })
+  .strict();
+
+export const atualizarUsuarioSchema = criarUsuarioSchema.partial().extend({ id: idSchema }).strict();
+
+export const calcularSaldoSchema = z.object({ mensalidadeId: idSchema }).strict();
+export const listarAtrasadasSchema = z.object({ ate: dataIsoSchema.optional() }).strict();

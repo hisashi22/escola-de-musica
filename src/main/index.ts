@@ -4,8 +4,8 @@ import { carregarAmbiente } from './config/ambiente';
 import { abrirBanco, fecharBanco } from './db/conexao';
 import { Migrador } from './db/migrador';
 import { registrarHandlers } from './ipc/registrarHandlers';
-import { Repositorios } from './repositorios';
 import { logger } from './seguranca/logger';
+import { Servicos } from './services';
 
 function inicializar(): void {
   let ambiente;
@@ -23,10 +23,10 @@ function inicializar(): void {
   const quantidade = new Migrador(banco).aplicar();
   logger.info('Migrations verificadas', { aplicadasAgora: quantidade });
 
-  const repositorios = new Repositorios(banco);
-  logger.info('Repositórios instanciados', { quantidade: Object.keys(repositorios).length });
+  const servicos = new Servicos(banco, { bcryptRounds: ambiente.BCRYPT_ROUNDS });
+  logger.info('Services instanciados', { quantidade: 12 });
 
-  registrarHandlers();
+  registrarHandlers(servicos);
 
   app.whenReady().then(
     () => {

@@ -43,9 +43,16 @@ export class RepositorioMatriculas extends RepositorioBase<MatriculaDTO> {
   ] as const;
   protected readonly colunasBooleanas = ['ativa'] as const;
 
-  existeAlunoNaTurma(alunoId: number, turmaId: number): boolean {
-    const sql = 'SELECT 1 AS existe FROM matriculas WHERE aluno_id = ? AND turma_id = ? LIMIT 1';
-    return this.preparar(sql).get(alunoId, turmaId) !== undefined;
+  existeAlunoNaTurma(alunoId: number, turmaId: number, excetoId?: number): boolean {
+    const sql = `SELECT 1 AS existe FROM matriculas
+      WHERE aluno_id = ? AND turma_id = ? AND id <> ? LIMIT 1`;
+    return this.preparar(sql).get(alunoId, turmaId, excetoId ?? -1) !== undefined;
+  }
+
+  contarAtivasPorTurma(turmaId: number): number {
+    const sql = 'SELECT COUNT(*) AS total FROM matriculas WHERE turma_id = ? AND ativa = 1';
+    const linha = this.preparar(sql).get(turmaId) as { total: number } | undefined;
+    return linha?.total ?? 0;
   }
 }
 
