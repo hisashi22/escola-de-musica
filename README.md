@@ -2,7 +2,7 @@
 
 Sistema desktop para substituir a gestão em caderno de uma escola de música: alunos, professores, instrumentos físicos, instrumentos estudados, turmas/aulas, mensalidades/pagamentos, empréstimos, produtos para revenda, tradução, CEP e lembretes.
 
-**Status atual:** etapa 4 (autenticação bcrypt, sessão por `webContents.id`, RBAC nos handlers e consentimento) implementada e validada; próximo marco são as integrações da etapa 5. Ver [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
+**Status atual:** etapa 5 (adaptadores ViaCEP/Frankfurter/MyMemory/Telegram, cotação aplicada ao produto e agendador de lembretes) implementada e validada; próximo marco é o fechamento da etapa 6. Ver [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
 
 ## Documentação
 

@@ -22,7 +22,8 @@ Estes são os pontos que a equipe ainda precisa confirmar. Para cada um há um *
 | 16 | Cancelamento de mensalidade | **Sem canal dedicado na etapa 3**; status `cancelada` preservado quando já gravado, nunca sobrescrito pelo cálculo de saldo | Se a escola cancelar mensalidades pela UI, adicionar `mensalidade:cancelar` ao contrato | Sugestão; validar com a Ana Júlia |
 | 17 | Escopo do professor ao criar aluno | **Pode cadastrar sem turma**; edição posterior exige matrícula ativa em turma própria | Se a escola quiser que professor só indique aluno já cadastrado pela recepção, basta remover `criar` da matriz | Default adotado na etapa 4; confirmar |
 | 18 | Exclusão de pagamentos pela recepcionista | **Não permite** (`excluir` negado para todos os perfis exceto admin) | Se o caixa precisar estornar, criar pagamento de valor negativo ou canal de estorno é mais seguro que apagar | Default adotado na etapa 4; validar com a Ana Júlia |
+| 19 | Contagem do `dry_run` no resumo | **Conta como `enviadas`**, com `dryRun: true` para distinguir | Se a escola quiser separar, basta somar `dryRun` ao DTO e ajustar o painel | Default adotado na etapa 5; confirmar com a Anna/Ana Júlia |
 
 ## Itens que NÃO são bloqueantes para começar
 
-Os itens 1–12, 15–18 podem seguir com o default enquanto eu construo fundação, schema, CRUD, regras, auth e integrações. O contrato dos adaptadores permite trocar provedor depois sem retrabalho no service. Os itens 13 e 14, que impediam o primeiro commit, já foram resolvidos.
+Os itens 1–12, 15–19 podem seguir com o default enquanto eu construo fundação, schema, CRUD, regras, auth e integrações. O contrato dos adaptadores permite trocar provedor depois sem retrabalho no service. Os itens 13 e 14, que impediam o primeiro commit, já foram resolvidos.

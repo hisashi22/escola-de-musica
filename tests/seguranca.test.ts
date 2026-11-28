@@ -66,6 +66,19 @@ function codigoCanal(
   return resposta.ok ? undefined : resposta.erro.codigo;
 }
 
+async function codigoCanalAsync(
+  canais: Map<string, Ouvinte>,
+  canal: string,
+  entrada: unknown,
+  webContentsId = 1
+) {
+  const pendente = invocar(canais, canal, entrada, webContentsId) as unknown as Promise<
+    Resposta<unknown>
+  >;
+  const resposta = await pendente;
+  return resposta.ok ? undefined : resposta.erro.codigo;
+}
+
 function criarUsuario(
   servicos: Servicos,
   perfil: Perfil,
@@ -211,7 +224,7 @@ describe('autenticação e sessão', () => {
 });
 
 describe('matriz RBAC nos handlers', () => {
-  it('admin acessa todos os recursos', () => {
+  it('admin acessa todos os recursos', async () => {
     const { servicos, canais, fechar } = montar();
     try {
       criarUsuario(servicos, 'admin', { email: 'admin@escola.test' });
@@ -230,9 +243,10 @@ describe('matriz RBAC nos handlers', () => {
           uf: 'SP'
         })
       ).toBeUndefined();
+      // Passou no RBAC e no escopo; sem aulas de amanhã o agendador só devolve o resumo.
       expect(
-        codigoCanal(canais, CANAIS.LEMBRETE.PROCESSAR_AMANHA, undefined)
-      ).toBe('INTERNO'); // passou no RBAC; canal da etapa 5 ainda não existe
+        await codigoCanalAsync(canais, CANAIS.LEMBRETE.PROCESSAR_AMANHA, undefined)
+      ).toBeUndefined();
     } finally {
       fechar();
     }
@@ -264,7 +278,7 @@ describe('matriz RBAC nos handlers', () => {
     }
   });
 
-  it('recepcionista faz cadastros/financeiro, mas não exclui nem mexe em usuários', () => {
+  it('recepcionista faz cadastros/financeiro, mas não exclui nem mexe em usuários', async () => {
     const { servicos, canais, fechar } = montar();
     try {
       criarUsuario(servicos, 'recepcionista', { email: 'recepcao@escola.test' });
@@ -275,10 +289,10 @@ describe('matriz RBAC nos handlers', () => {
       expect(codigoCanal(canais, CANAIS.TURMA.EXCLUIR, 1, 4)).toBe('NAO_AUTORIZADO');
       expect(codigoCanal(canais, CANAIS.PAGAMENTO.EXCLUIR, 1, 4)).toBe('NAO_AUTORIZADO');
       expect(codigoCanal(canais, CANAIS.USUARIO.LISTAR, undefined, 4)).toBe('NAO_AUTORIZADO');
-      expect(codigoCanal(canais, CANAIS.LEMBRETE.LISTAR, undefined, 4)).toBe('INTERNO');
-      expect(codigoCanal(canais, CANAIS.LEMBRETE.PROCESSAR_AMANHA, undefined, 4)).toBe(
-        'NAO_AUTORIZADO'
-      );
+      expect(codigoCanal(canais, CANAIS.LEMBRETE.LISTAR, undefined, 4)).toBeUndefined();
+      expect(
+        await codigoCanalAsync(canais, CANAIS.LEMBRETE.PROCESSAR_AMANHA, undefined, 4)
+      ).toBe('NAO_AUTORIZADO');
     } finally {
       fechar();
     }

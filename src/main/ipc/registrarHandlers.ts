@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron';
 import { CANAIS, TODOS_OS_CANAIS } from '../../shared/canais';
 import type { UsuarioDTO } from '../../shared/tipos';
-import { ErroDeDominio, responder } from '../erros';
+import { ErroDeDominio, responder, responderAsync } from '../erros';
 import { EscopoService } from '../seguranca/escopo';
 import type { Acao, Recurso } from '../seguranca/permissoes';
 import type { GerenciadorSessoes } from '../seguranca/sessao';
@@ -76,6 +76,26 @@ export function registrarHandlers(
     registrados.add(canal);
   }
 
+  /** Mesmas regras do `registrar`, para handlers que chamam APIs externas. */
+  function registrarAsync<T>(
+    canal: string,
+    regra: Regra,
+    executar: (entrada: unknown, usuario: UsuarioDTO, webContentsId: number) => Promise<T>
+  ): void {
+    registrador.handle(canal, (evento: unknown, entrada: unknown) =>
+      responderAsync(async () => {
+        const id = idDoEvento(evento);
+        const usuario = sessoes.exigir(id, regra.acao, regra.recurso);
+        if (regra.acao !== 'listar') {
+          escopo.verificar(usuario, regra.recurso, entrada, regra.acao);
+        }
+        const resultado = await executar(entrada, usuario, id);
+        return escopo.filtrar(usuario, regra.recurso, resultado);
+      })
+    );
+    registrados.add(canal);
+  }
+
   function registrarCrud<
     TDto extends { id: number },
     TCriar extends object,
@@ -143,16 +163,31 @@ export function registrarHandlers(
     { acao: 'editar', recurso: 'produto' },
     (entrada) => servicos.produtos.recalcularPreco(entrada)
   );
+  registrarAsync(
+    CANAIS.PRODUTO_NEGOCIO.APLICAR_COTACAO,
+    { acao: 'editar', recurso: 'produto' },
+    (entrada) => servicos.produtos.aplicarCotacao(entrada, servicos.adaptadores.cotacao)
+  );
 
-  // Integrações e agendador chegam na etapa 5; aqui já exigem sessão e perfil.
-  registrarNaoImplementado(CANAIS.CEP.CONSULTAR, { acao: 'consultar', recurso: 'cep' });
-  registrarNaoImplementado(CANAIS.COTACAO.CONSULTAR, { acao: 'consultar', recurso: 'cotacao' });
-  registrarNaoImplementado(CANAIS.TRADUCAO.TRADUZIR, { acao: 'traduzir', recurso: 'traducao' });
-  registrarNaoImplementado(CANAIS.LEMBRETE.PROCESSAR_AMANHA, {
-    acao: 'processar',
-    recurso: 'lembrete'
-  });
-  registrarNaoImplementado(CANAIS.LEMBRETE.LISTAR, { acao: 'listar', recurso: 'lembrete' });
+  registrarAsync(CANAIS.CEP.CONSULTAR, { acao: 'consultar', recurso: 'cep' }, (entrada) =>
+    servicos.integracoes.consultarCep(entrada)
+  );
+  registrarAsync(
+    CANAIS.COTACAO.CONSULTAR,
+    { acao: 'consultar', recurso: 'cotacao' },
+    (entrada) => servicos.integracoes.consultarCotacao(entrada)
+  );
+  registrarAsync(CANAIS.TRADUCAO.TRADUZIR, { acao: 'traduzir', recurso: 'traducao' }, (entrada) =>
+    servicos.integracoes.traduzir(entrada)
+  );
+  registrarAsync(
+    CANAIS.LEMBRETE.PROCESSAR_AMANHA,
+    { acao: 'processar', recurso: 'lembrete' },
+    (entrada) => servicos.lembretes.processarAmanha(entrada)
+  );
+  registrar(CANAIS.LEMBRETE.LISTAR, { acao: 'listar', recurso: 'lembrete' }, (entrada) =>
+    servicos.lembretes.listar(entrada)
+  );
 
   // Qualquer canal futuro sem regra explícita é fail-closed (somente admin).
   for (const canal of TODOS_OS_CANAIS) {

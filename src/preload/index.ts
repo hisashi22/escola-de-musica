@@ -135,6 +135,9 @@ const api: ApiRenderer = {
     ...crud<ProdutoDTO, CriarProdutoInput, AtualizarProdutoInput>(CANAIS.PRODUTO),
     recalcularPreco: invocarCom<RecalcularPrecoInput, ProdutoDTO>(
       CANAIS.PRODUTO_NEGOCIO.RECALCULAR_PRECO
+    ),
+    aplicarCotacao: invocarCom<{ id: number }, ProdutoDTO>(
+      CANAIS.PRODUTO_NEGOCIO.APLICAR_COTACAO
     )
   },
   usuario: crud<UsuarioDTO, CriarUsuarioInput, AtualizarUsuarioInput>(CANAIS.USUARIO),

@@ -48,7 +48,10 @@ export const CANAIS = {
     DEVOLVER: 'emprestimo:devolver',
     LISTAR_ABERTOS: 'emprestimo:listarAbertos'
   },
-  PRODUTO_NEGOCIO: { RECALCULAR_PRECO: 'produto:recalcularPreco' },
+  PRODUTO_NEGOCIO: {
+    RECALCULAR_PRECO: 'produto:recalcularPreco',
+    APLICAR_COTACAO: 'produto:aplicarCotacao'
+  },
   LEMBRETE: {
     PROCESSAR_AMANHA: 'lembrete:processarAmanha',
     LISTAR: 'lembrete:listar'

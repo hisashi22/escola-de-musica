@@ -110,6 +110,17 @@ export class RepositorioLembretesLog extends RepositorioBase<LembreteDTO> {
     'detalhes',
     'criado_em'
   ] as const;
+  /** `detalhes` é diagnóstico interno: nunca sai pela leitura do renderer. */
+  protected readonly colunasVisiveis = [
+    'id',
+    'aula_id',
+    'aluno_id',
+    'canal',
+    'status',
+    'tentativas',
+    'enviado_em',
+    'criado_em'
+  ] as const;
 
   obterPorAulaEAluno(aulaId: number, alunoId: number): LembreteDTO | undefined {
     const sql = `SELECT ${this.colunasParaLeitura} FROM ${this.tabela}

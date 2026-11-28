@@ -3,6 +3,7 @@ import { Migrador } from '../src/main/db/migrador';
 import type { CodigoErro, Resposta } from '../src/shared/tipos';
 import { responder } from '../src/main/erros';
 import { Servicos } from '../src/main/services';
+import type { OpcoesServicos } from '../src/main/services/contexto';
 import { relogioDoSistema, type Relogio } from '../src/main/services/relogio';
 
 export interface AmbienteTeste {
@@ -14,11 +15,14 @@ export function relogioFixo(hoje: string, agora = `${hoje}T12:00:00Z`): Relogio 
   return { hoje: () => hoje, agoraIso: () => agora };
 }
 
-export function criarAmbiente(relogio: Relogio = relogioDoSistema): AmbienteTeste {
+export function criarAmbiente(
+  relogio: Relogio = relogioDoSistema,
+  opcoes: OpcoesServicos = {}
+): AmbienteTeste {
   const banco = abrirBanco(':memory:');
   new Migrador(banco).aplicar();
   return {
-    servicos: new Servicos(banco, { relogio, bcryptRounds: 4 }),
+    servicos: new Servicos(banco, { ...opcoes, relogio, bcryptRounds: 4 }),
     fechar: () => banco.close()
   };
 }

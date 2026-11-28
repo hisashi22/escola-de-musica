@@ -165,3 +165,35 @@ Como o vínculo aluno↔turma só existe na matrícula, exigir turma no cadastro
 ## 41. Handlers registráveis para teste
 
 `registrarHandlers` aceita um `RegistradorIpc` injetável (por padrão `ipcMain`). Os testes registram os canais reais num `Map` e disparam listeners com eventos falsos, cobrindo sessão, RBAC e escopo de ponta a ponta sem iniciar o Electron. Isso verifica a ligação canal→service, que os testes de service sozinhos não cobriam.
+
+## 42. Adaptadores injetados, com default fail-closed
+
+`ServicoIntegracoes` e `ServicoLembretes` recebem a interface `Integracoes`; o processo main escolhe os adaptadores concretos a partir do ambiente. Quando nenhum é injetado (testes de domínio), entra `integracoesNaoConfiguradas`, que lança `CONFIGURACAO`. Nenhum service tenta usar `fetch` diretamente, então trocar ViaCEP/Frankfurter/MyMemory/Telegram não altera regra de negócio.
+
+## 43. Política HTTP em um único cliente
+
+`ClienteHttp` concentra `AbortController` (5 s nas consultas, 10 s em mensagens), até três tentativas com backoff 200/400 ms, respeito a `retry-after` e sem retry em 4xx. `urlSegura()` remove query e troca o token do caminho `/bot.../` por `[REDACTED]` antes de logar. Nenhum corpo de resposta com dado pessoal entra no log.
+
+## 44. Cache pequeno e sem escrita automática
+
+ViaCEP usa cache local de 24 h e Frankfurter de 1 h, apenas em memória. `cep:consultar` não altera o banco: o renderer preenche o formulário e `ServicoAlunos` valida de novo ao salvar. A cotação, quando aplicada, grava `cotacao_data` e `cotacao_fonte` no produto para auditoria; sem API e sem cotação anterior, o usuário informa o valor manualmente com justificativa.
+
+## 45. Chamada de API nunca dentro de transação
+
+`produto:aplicarCotacao` valida o produto, busca a cotação e só depois atualiza `preco_brl_cents`, `cotacao_usd_brl_micros`, `cotacao_fonte` e `cotacao_data`. Se a API falha, nenhuma coluna muda. `recalcularPreco` manteve a distinção entre cotação anterior (`cotacao_fonte` preservado) e ajuste manual (`manual` + justificativa obrigatória).
+
+## 46. MyMemory: aviso obrigatório e cota detectada no corpo
+
+O adapter limita o texto a 450 bytes no zod, envia `mt=1` e `de` opcional, e sempre devolve `TraducaoDTO.aviso`. HTTP 200 com `quotaFinished` ou `MYMEMORY WARNING` no texto vira `LIMITE_API` — nunca uma tradução duvidosa persistida. O texto é enviado a terceiro; a UI precisa avisar para não mandar dado sensível.
+
+## 47. Dry-run é uma decisão por envio
+
+`LEMBRETE_DRY_RUN` define o padrão do adaptador, mas `ServicoMensageria.executar` aceita `dryRun` na entrada. O agendador passa o valor resolvido (`entrada.dryRun ?? config`), então o painel pode forçar simulação sem variar variável de ambiente. Com `dryRun: false` e token vazio, o erro é `CONFIGURACAO` — nunca um envio silencioso.
+
+## 48. Lembrete enviado no máximo uma vez por par aula/aluno
+
+O `UNIQUE(aula_id, aluno_id)` de `lembretes_log` é a última linha de defesa; o service verifica `enviado`/`dry_run` antes de chamar o bot e atualiza a mesma linha em novas tentativas (`falhou` até `LEMBRETE_MAX_TENTATIVAS`). O campo `detalhes` fica fora de `colunasVisiveis`, então só guarda código de erro interno e nunca aparece em `lembrete:listar`. `dry_run` entra em `enviadas` no resumo, distinguido por `dryRun: true`.
+
+## 49. Handlers de integração usam o mesmo bloqueio de segurança
+
+`registrarAsync` replica sessão, RBAC e escopo de `registrar`, mas envolve a Promise com `responderAsync`. Assim `cep`, `cotação`, `tradução` e `lembrete` não viram porta dos fundos: são canais assíncronos com o mesmo `Resposta<T>` discriminado e os mesmos códigos de erro dos handlers síncronos.

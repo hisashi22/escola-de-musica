@@ -1,4 +1,6 @@
 import type { Conexao } from '../db/conexao';
+import { integracoesNaoConfiguradas } from '../integracoes';
+import type { Integracoes } from '../integracoes/contratos';
 import { Repositorios } from '../repositorios';
 import { ServicoAutenticacao } from './autenticacao';
 import {
@@ -10,6 +12,8 @@ import {
 import { criarContexto, type OpcoesServicos } from './contexto';
 import { ServicoAulas, ServicoMatriculas, ServicoTurmas } from './ensino';
 import { ServicoMensalidades, ServicoPagamentos } from './financeiro';
+import { ServicoIntegracoes } from './integracoes';
+import { ServicoLembretes } from './lembretes';
 import { ServicoEmprestimos, ServicoProdutos, ServicoUsuarios } from './operacao';
 
 /** Contêiner único: main injeta os services nos handlers; testes injetam banco em memória. */
@@ -28,10 +32,16 @@ export class Servicos {
   readonly emprestimos: ServicoEmprestimos;
   readonly produtos: ServicoProdutos;
   readonly usuarios: ServicoUsuarios;
+  readonly integracoes: ServicoIntegracoes;
+  readonly adaptadores: Integracoes;
+  readonly lembretes: ServicoLembretes;
 
-  constructor(banco: Conexao, opcoes: OpcoesServicos = {}) {
+  constructor(
+    banco: Conexao,
+    opcoes: OpcoesServicos & { readonly integracoes?: Integracoes } = {}
+  ) {
     this.repositorios = new Repositorios(banco);
-    const ctx = criarContexto(this.repositorios, opcoes);
+    const ctx = criarContexto(this.repositorios, opcoes, integracoesNaoConfiguradas);
 
     this.autenticacao = new ServicoAutenticacao(ctx);
     this.alunos = new ServicoAlunos(ctx);
@@ -46,5 +56,8 @@ export class Servicos {
     this.emprestimos = new ServicoEmprestimos(ctx);
     this.produtos = new ServicoProdutos(ctx);
     this.usuarios = new ServicoUsuarios(ctx);
+    this.integracoes = new ServicoIntegracoes(ctx.integracoes);
+    this.adaptadores = ctx.integracoes;
+    this.lembretes = new ServicoLembretes(ctx, this.alunos);
   }
 }

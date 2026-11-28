@@ -262,3 +262,6 @@ export const atualizarUsuarioSchema = criarUsuarioSchema.partial().extend({ id: 
 
 export const calcularSaldoSchema = z.object({ mensalidadeId: idSchema }).strict();
 export const listarAtrasadasSchema = z.object({ ate: dataIsoSchema.optional() }).strict();
+export const aplicarCotacaoSchema = z.object({ id: idSchema }).strict();
+export const processarLembretesSchema = z.object({ dryRun: z.boolean().optional() }).strict();
+export const listarLembretesSchema = z.object({ aulaId: idSchema.optional() }).strict();
