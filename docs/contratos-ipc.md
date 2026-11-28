@@ -100,7 +100,9 @@ Exemplos de nomes concretos: `aluno:criar`, `instrumentoEstudo:listar`, `mensali
 | `auth:logout` | nenhuma | `Resposta<{ sucesso: true }>` | remove sessão do mapa em memória |
 | `auth:sessao` | nenhuma | `Resposta<UsuarioDTO \| null>` | usado na hidratação da UI |
 
-Política de senha no schema zod: mínimo 12 caracteres, pelo menos uma letra e um dígito, e não estar na lista local de senhas fracas. Código de erro: `VALIDATION_ERROR` com detalhes dos campos.
+Política de senha no schema zod: mínimo 12 caracteres, pelo menos uma letra e um dígito, e não estar na lista local de senhas fracas. Código de erro: `VALIDATION_ERROR` com detalhes dos campos. No login a senha só precisa ser não vazia — e-mail inexistente, senha errada e conta inativa devolvem a mesma mensagem `NAO_AUTENTICADO`.
+
+A sessão fica no processo main, indexada por `webContents.id`; o renderer não recebe token. Após 5 falhas de credencial em 15 minutos no mesmo remetente, novos logins retornam `NAO_AUTORIZADO`. Todos os outros canais exigem sessão válida e perfil autorizado antes de chamar o service.
 
 ---
 

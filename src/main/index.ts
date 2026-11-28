@@ -5,6 +5,7 @@ import { abrirBanco, fecharBanco } from './db/conexao';
 import { Migrador } from './db/migrador';
 import { registrarHandlers } from './ipc/registrarHandlers';
 import { logger } from './seguranca/logger';
+import { GerenciadorSessoes } from './seguranca/sessao';
 import { Servicos } from './services';
 
 function inicializar(): void {
@@ -24,9 +25,15 @@ function inicializar(): void {
   logger.info('Migrations verificadas', { aplicadasAgora: quantidade });
 
   const servicos = new Servicos(banco, { bcryptRounds: ambiente.BCRYPT_ROUNDS });
-  logger.info('Services instanciados', { quantidade: 12 });
+  logger.info('Services instanciados', { quantidade: 13 });
 
-  registrarHandlers(servicos);
+  const sessoes = new GerenciadorSessoes({
+    autenticacao: servicos.autenticacao,
+    usuarios: servicos.repositorios.usuarios
+  });
+  logger.info('Sessão e RBAC prontos', { limiteTentativas: 5, janelaMinutos: 15 });
+
+  registrarHandlers(servicos, sessoes);
 
   app.whenReady().then(
     () => {

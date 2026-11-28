@@ -1,5 +1,6 @@
 import type { Conexao } from '../db/conexao';
 import { Repositorios } from '../repositorios';
+import { ServicoAutenticacao } from './autenticacao';
 import {
   ServicoAlunos,
   ServicoInstrumentos,
@@ -14,6 +15,7 @@ import { ServicoEmprestimos, ServicoProdutos, ServicoUsuarios } from './operacao
 /** Contêiner único: main injeta os services nos handlers; testes injetam banco em memória. */
 export class Servicos {
   readonly repositorios: Repositorios;
+  readonly autenticacao: ServicoAutenticacao;
   readonly alunos: ServicoAlunos;
   readonly professores: ServicoProfessores;
   readonly instrumentos: ServicoInstrumentos;
@@ -31,6 +33,7 @@ export class Servicos {
     this.repositorios = new Repositorios(banco);
     const ctx = criarContexto(this.repositorios, opcoes);
 
+    this.autenticacao = new ServicoAutenticacao(ctx);
     this.alunos = new ServicoAlunos(ctx);
     this.professores = new ServicoProfessores(ctx);
     this.instrumentos = new ServicoInstrumentos(ctx);

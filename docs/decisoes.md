@@ -133,3 +133,35 @@ Criar empréstimo marca `instrumentos.disponivel = 0` e devolver marca `1` dentr
 ## 33. Matrícula validada em transação
 
 Capacidade da turma, duplicata `aluno+turma`, vínculos ativos e exclusão lógica são verificados no service dentro da transação que faz o `INSERT`. O repositório continua com `UNIQUE(aluno_id, turma_id)` como última linha de defesa; a checagem prévia só melhora a mensagem de erro e impede que a exclusão lógica esconda uma duplicata.
+
+## 34. Sessão em memória indexada por `webContents.id`
+
+`GerenciadorSessoes` guarda `Map<webContentsId, UsuarioDTO>`. O renderer nunca recebe token, JWT ou cookie: o handler lê `event.sender.id` e usa essa identidade para autorizar. Um script injetado no renderer não consegue trocar de usuário porque não há identificador de sessão trafegando no IPC. A cada chamada protegida o usuário é recarregado do banco; desativá-lo derruba a sessão imediatamente.
+
+## 35. Limite de tentativas por remetente
+
+Cinco falhas de credencial em 15 minutos por `webContents.id` bloqueiam novos logins com `NAO_AUTORIZADO`. Apenas `NAO_AUTENTICADO` entra na contagem — payload inválido é erro de schema e não indica força bruta. O relógio é injetado (`agoraMs`) para que a janela seja testável sem `sleep`, e o contador é limpo após login ou logout.
+
+## 36. Matriz RBAC centralizada em `PermissoesService`
+
+A matriz é declarada uma única vez como pares `ação + recurso`. `admin` pode tudo; `professor` lê/cadastra/editar alunos, turmas, matrículas e aulas das próprias turmas e só lê empréstimos; `recepcionista` faz cadastros e financeiro, mas não exclui nada, não mexe em usuários e não dispara lembretes. Cada canal passa por `exigir()` antes de chamar o service. Canais ainda não implementados também exigem sessão e perfil — nenhum handler "neutro" escapa da matriz.
+
+## 37. Escopo de professor resolvido em memória
+
+`EscopoService` deriva os ids permitidos a partir de `turmas → matrículas → alunos/aulas/emprestimos` usando os repositórios, sem montar SQL dinâmico. Listagens são filtradas depois do service; operações com id alvo são verificadas antes. O custo é linear e aceitável num banco SQLite local, e a regra fica legível em um único lugar. Professor sem `professor_id` vinculado recebe conjunto vazio (fail-closed).
+
+## 38. Professor pode criar aluno, mas só edita alunos matriculados em suas turmas
+
+Como o vínculo aluno↔turma só existe na matrícula, exigir turma no cadastro do aluno seria artificial. O handler permite `aluno:criar` para professor; para `obter`, `editar` e `excluir` (este último negado pela matriz), o aluno precisa ter matrícula ativa em turma própria. Isso mantém o fluxo "cadastro → matrícula" possível sem abrir escopo sobre o cadastro inteiro.
+
+## 39. Política de senha não é revelada no login
+
+`loginSchema` exige apenas string não vazia; a política forte (12 caracteres, letra, dígito, lista de senhas fracas) vale para criação/troca de senha. Assim uma senha curta errada vira `NAO_AUTENTICADO`, igual a e-mail inexistente ou conta inativa, sem ensinar ao atacante quali requisitos a senha válida precisa cumprir. A mensagem exata é compartilhada pelos três casos.
+
+## 40. Elegibilidade para lembrete é explícita
+
+`ServicoAlunos.listarElegiveisLembrete()` só devolve alunos ativos com `optInLembrete`, `telegramChatId` e `consentimentoEm` preenchidos. Revogar o opt-in limpa chat e consentimento no mesmo `UPDATE`. O agendador da etapa 5 vai consumir esse método em vez de reinterpretar os campos, evitando que um aluno sem consentimento receba mensagem por um caminho alternativo.
+
+## 41. Handlers registráveis para teste
+
+`registrarHandlers` aceita um `RegistradorIpc` injetável (por padrão `ipcMain`). Os testes registram os canais reais num `Map` e disparam listeners com eventos falsos, cobrindo sessão, RBAC e escopo de ponta a ponta sem iniciar o Electron. Isso verifica a ligação canal→service, que os testes de service sozinhos não cobriam.
