@@ -2,7 +2,7 @@
 
 Sistema desktop para substituir a gestão em caderno de uma escola de música: alunos, professores, instrumentos físicos, instrumentos estudados, turmas/aulas, mensalidades/pagamentos, empréstimos, produtos para revenda, tradução, CEP e lembretes.
 
-**Status atual:** etapa 4 (autenticação bcrypt, sessão por `webContents.id`, RBAC nos handlers e consentimento) implementada e validada; próximo marco são as integrações da etapa 5. Ver [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
+**Status atual:** etapas 0 a 6 concluídas e validadas. Evidência final em [`docs/verificacao-final.md`](docs/verificacao-final.md); próximos passos dependem da equipe (PR, `willcotil` e confirmações restantes em `docs/decisoes-abertas.md`; itens 17–19 já fechados nas decisões 50–52). Ver também [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
 
 ## Documentação
 
@@ -16,6 +16,7 @@ Sistema desktop para substituir a gestão em caderno de uma escola de música: a
 | `docs/api-integracoes.md` | ViaCEP, Frankfurter, MyMemory, Telegram: limites, fallback, testes |
 | `docs/decisoes.md` | justificativas das decisões não óbvias |
 | `docs/decisoes-abertas.md` | pontos aguardando confirmação e defaults sugeridos |
+| `docs/verificacao-final.md` | comandos executados, cobertura de erros e pendências externas |
 
 ---
 

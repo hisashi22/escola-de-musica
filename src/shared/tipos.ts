@@ -365,6 +365,7 @@ export interface ApiRenderer {
   };
   readonly produto: CrudApi<ProdutoDTO, CriarProdutoInput, AtualizarProdutoInput> & {
     recalcularPreco(input: RecalcularPrecoInput): Promise<Resposta<ProdutoDTO>>;
+    aplicarCotacao(input: { id: number }): Promise<Resposta<ProdutoDTO>>;
   };
   readonly usuario: CrudApi<UsuarioDTO, CriarUsuarioInput, AtualizarUsuarioInput>;
   readonly cep: { consultar(input: { cep: string }): Promise<Resposta<EnderecoDTO>> };

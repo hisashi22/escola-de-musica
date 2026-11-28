@@ -1,5 +1,6 @@
 import { hashSync } from 'bcryptjs';
 import {
+  aplicarCotacaoSchema,
   atualizarEmprestimoSchema,
   atualizarProdutoSchema,
   atualizarUsuarioSchema,
@@ -13,14 +14,17 @@ import type {
   AtualizarEmprestimoInput,
   AtualizarProdutoInput,
   AtualizarUsuarioInput,
+  CotacaoDTO,
   CriarEmprestimoInput,
   CriarProdutoInput,
   CriarUsuarioInput,
   EmprestimoDTO,
+  FonteCotacao,
   ProdutoDTO,
   UsuarioDTO
 } from '../../shared/tipos';
 import { erroConflito, erroValidacao } from '../erros';
+import type { ServicoCotacao } from '../integracoes/contratos';
 import type { ContextoServicos } from './contexto';
 import { ServicoCrud } from './ServicoCrud';
 
@@ -170,23 +174,65 @@ export class ServicoProdutos extends ServicoCrud<
       throw erroValidacao('Cotação manual exige justificativa.');
     }
 
-    const cotacao = novaCotacaoMicros ?? produto.cotacaoUsdBrlMicros;
-    if (cotacao === undefined) {
-      throw erroValidacao('Cotação indisponível. Consulte a cotação antes de recalcular.');
+    if (novaCotacaoMicros === undefined) {
+      const cotacao = produto.cotacaoUsdBrlMicros;
+      if (cotacao === undefined) {
+        throw erroValidacao('Cotação indisponível. Consulte a cotação antes de recalcular.');
+      }
+      return this.salvarCotacao(
+        id,
+        cotacao,
+        produto.cotacaoFonte ?? 'manual',
+        produto.cotacaoData ?? this.ctx.relogio.hoje()
+      );
     }
 
-    const precoBrlCents = calcularPrecoBrlCents(
-      produto.precoUsdCents,
-      cotacao,
-      produto.margemBps
+    return this.salvarCotacao(
+      id,
+      novaCotacaoMicros,
+      'manual',
+      this.ctx.relogio.hoje(),
+      justificativa
     );
+  }
+
+  /** Busca a cotação na API antes de gravar: nenhuma chamada HTTP dentro de transação. */
+  async aplicarCotacao(entrada: unknown, servicoCotacao: ServicoCotacao): Promise<ProdutoDTO> {
+    const { id } = aplicarCotacaoSchema.parse(entrada);
+    const produto = this.obter(id);
+    if (produto.precoUsdCents === undefined) {
+      throw erroValidacao('Produto não possui preço em USD.');
+    }
+
+    const cotacao = await servicoCotacao.executar({
+      moedaOrigem: 'USD',
+      moedaDestino: 'BRL'
+    });
+    return this.salvarCotacao(id, cotacao.taxaMicros, cotacao.fonte, cotacao.data);
+  }
+
+  private salvarCotacao(
+    id: number,
+    cotacaoMicros: number,
+    fonte: FonteCotacao,
+    dataCotacao: string,
+    justificativa?: string
+  ): ProdutoDTO {
+    const produto = this.obter(id);
+    if (produto.precoUsdCents === undefined) {
+      throw erroValidacao('Produto não possui preço em USD.');
+    }
 
     this.repositorio.atualizar(id, {
-      cotacao_usd_brl_micros: cotacao,
-      cotacao_fonte: novaCotacaoMicros === undefined ? produto.cotacaoFonte : 'manual',
-      cotacao_data: novaCotacaoMicros === undefined ? produto.cotacaoData : this.ctx.relogio.hoje(),
-      justificativa_ajuste: justificativa ?? produto.justificativaAjuste,
-      preco_brl_cents: precoBrlCents
+      cotacao_usd_brl_micros: cotacaoMicros,
+      cotacao_fonte: fonte,
+      cotacao_data: dataCotacao,
+      ...(justificativa === undefined ? {} : { justificativa_ajuste: justificativa }),
+      preco_brl_cents: calcularPrecoBrlCents(
+        produto.precoUsdCents,
+        cotacaoMicros,
+        produto.margemBps
+      )
     });
 
     return this.obter(id);

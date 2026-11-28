@@ -116,6 +116,7 @@ A sessão fica no processo main, indexada por `webContents.id`; o renderer não 
 | `emprestimo:listarAbertos` | nenhuma | `Resposta<EmprestimoDTO[]>` | `data_devolucao IS NULL` |
 | `aula:alterarStatus` | `{ id: number; status: 'agendada' \| 'realizada' \| 'reposicao' \| 'cancelada' }` | `Resposta<AulaDTO>` | cancelada não gera lembrete |
 | `produto:recalcularPreco` | `{ id: number; novaCotacaoMicros?: number; justificativa?: string }` | `Resposta<ProdutoDTO>` | se `novaCotacaoMicros` informado, exigir `justificativa` e marcar `cotacao_fonte='manual'` |
+| `produto:aplicarCotacao` | `{ id: number }` | `Resposta<ProdutoDTO>` | consulta Frankfurter fora de transação; grava fonte/data; falha de API não altera o produto |
 
 ---
 
@@ -131,7 +132,7 @@ A sessão fica no processo main, indexada por `webContents.id`; o renderer não 
 
 `TraducaoDTO.aviso` é sempre preenchido: *"Tradução automática; confira com um falante nativo antes de usar em instrução oficial."*
 
-`cep:consultar` não grava nada no banco; o renderer preenche o formulário e o service de aluno valida novamente ao criar/atualizar.
+`cep:consultar` não grava nada no banco; o renderer preenche o formulário e o service de aluno valida novamente ao criar/atualizar. Esses canais são assíncronos no main e usam `responderAsync`: o `Resposta<T>` só resolve depois da chamada HTTP, com os mesmos códigos `API_EXTERNA`, `TIMEOUT`, `LIMITE_API` e `CONFIGURACAO`. `lembrete:processarAmanha` ignora aulas de hoje e canceladas, exige consentimento e envia no máximo uma vez por par aula/aluno; `dry_run` conta como `enviadas`, distinguido por `dryRun: true`.
 
 ---
 
@@ -164,6 +165,7 @@ interface ApiRenderer {
   };
   readonly produto: CrudApi<ProdutoDTO, CriarProdutoInput, AtualizarProdutoInput> & {
     recalcularPreco(input: RecalcularPrecoInput): Promise<Resposta<ProdutoDTO>>;
+    aplicarCotacao(input: { id: number }): Promise<Resposta<ProdutoDTO>>;
   };
   readonly usuario: CrudApi<UsuarioDTO, CriarUsuarioInput, AtualizarUsuarioInput>;
   readonly cep: { consultar(input: { cep: string }): Promise<Resposta<EnderecoDTO>> };

@@ -89,3 +89,12 @@ export function responder<T>(executar: () => T): Resposta<T> {
     return { ok: false, erro: paraErroApp(erro) };
   }
 }
+
+/** Mesmo contrato para os handlers que chamam APIs externas. */
+export async function responderAsync<T>(executar: () => Promise<T>): Promise<Resposta<T>> {
+  try {
+    return { ok: true, dados: await executar() };
+  } catch (erro: unknown) {
+    return { ok: false, erro: paraErroApp(erro) };
+  }
+}
