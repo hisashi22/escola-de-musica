@@ -1,6 +1,6 @@
 # Plano de trabalho — Escola de Música (frente Hisashi)
 
-**Status:** etapas 0 a 5 concluídas e validadas (planejamento, fundação, schema, CRUD/regras, auth/RBAC e integrações com agendador). Próximo marco: testes e fechamento da etapa 6.
+**Status:** etapas 0 a 6 concluídas e validadas. O marco final está registrado em `docs/verificacao-final.md`; restam apenas ações externas ao código (PR manual, inclusão do `willcotil` e confirmação dos defaults em aberto).
 
 Este documento é a entrega da etapa 0. Ele define escopo, sequência de marcos, dependências entre as três frentes da equipe e o checklist de pronto. Os detalhes técnicos estão em `docs/arquitetura.md`, `docs/modelo-dados.md`, `docs/contratos-ipc.md`, `docs/seguranca.md`, `docs/api-integracoes.md` e `docs/decisoes.md`.
 
