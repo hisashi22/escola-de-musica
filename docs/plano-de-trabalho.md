@@ -1,6 +1,6 @@
 # Plano de trabalho — Escola de Música (frente Hisashi)
 
-**Status:** fase de planejamento. Nenhum código de aplicação foi escrito ainda.
+**Status:** etapas 0 a 4 concluídas e validadas (planejamento, fundação, schema, CRUD/regras e auth/RBAC). Próximo marco: integrações da etapa 5.
 
 Este documento é a entrega da etapa 0. Ele define escopo, sequência de marcos, dependências entre as três frentes da equipe e o checklist de pronto. Os detalhes técnicos estão em `docs/arquitetura.md`, `docs/modelo-dados.md`, `docs/contratos-ipc.md`, `docs/seguranca.md`, `docs/api-integracoes.md` e `docs/decisoes.md`.
 

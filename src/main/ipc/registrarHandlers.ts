@@ -1,8 +1,22 @@
 import { ipcMain } from 'electron';
 import { CANAIS, TODOS_OS_CANAIS } from '../../shared/canais';
+import type { UsuarioDTO } from '../../shared/tipos';
 import { ErroDeDominio, responder } from '../erros';
+import { EscopoService } from '../seguranca/escopo';
+import type { Acao, Recurso } from '../seguranca/permissoes';
+import type { GerenciadorSessoes } from '../seguranca/sessao';
 import type { Servicos } from '../services';
 import type { ServicoCrud } from '../services/ServicoCrud';
+
+/** Interface mínima para permitir testar os handlers sem subprocesso Electron. */
+export interface RegistradorIpc {
+  handle(canal: string, ouvinte: (evento: unknown, entrada: unknown) => unknown): void;
+}
+
+interface Regra {
+  readonly acao: Acao;
+  readonly recurso: Recurso;
+}
 
 interface CanaisCrud {
   readonly LISTAR: string;
@@ -12,12 +26,53 @@ interface CanaisCrud {
   readonly EXCLUIR: string;
 }
 
-/** Registra todos os canais: os implementados chamam services, o resto falha explicitamente. */
-export function registrarHandlers(servicos: Servicos): void {
-  const registrados = new Set<string>();
+function idDoEvento(evento: unknown): number {
+  if (typeof evento !== 'object' || evento === null || !('sender' in evento)) {
+    throw new ErroDeDominio('INTERNO', 'Evento IPC inválido.');
+  }
+  const sender: unknown = (evento as { sender: unknown }).sender;
+  if (typeof sender !== 'object' || sender === null || !('id' in sender)) {
+    throw new ErroDeDominio('INTERNO', 'Remetente IPC inválido.');
+  }
+  const id: unknown = (sender as { id: unknown }).id;
+  if (typeof id !== 'number' || !Number.isInteger(id) || id <= 0) {
+    throw new ErroDeDominio('INTERNO', 'Identificador de remetente inválido.');
+  }
+  return id;
+}
 
-  function registrar<T>(canal: string, executar: (entrada: unknown) => T): void {
-    ipcMain.handle(canal, (_evento: unknown, entrada: unknown) => responder(() => executar(entrada)));
+/**
+ * Registra todos os canais. Fora de auth, nenhum handler roda sem sessão válida
+ * e autorização RBAC; o escopo de professor é aplicado antes e depois do service.
+ */
+export function registrarHandlers(
+  servicos: Servicos,
+  sessoes: GerenciadorSessoes,
+  registrador: RegistradorIpc = ipcMain
+): void {
+  const registrados = new Set<string>();
+  const escopo = new EscopoService(servicos.repositorios);
+
+  function registrar<T>(
+    canal: string,
+    regra: Regra | null,
+    executar: (entrada: unknown, usuario: UsuarioDTO | undefined, webContentsId: number) => T
+  ): void {
+    registrador.handle(canal, (evento: unknown, entrada: unknown) =>
+      responder(() => {
+        const id = idDoEvento(evento);
+        if (regra === null) {
+          return executar(entrada, undefined, id);
+        }
+        const usuario = sessoes.exigir(id, regra.acao, regra.recurso);
+        // Listagens são filtradas pelo escopo; não há id alvo na entrada.
+        if (regra.acao !== 'listar') {
+          escopo.verificar(usuario, regra.recurso, entrada, regra.acao);
+        }
+        const resultado = executar(entrada, usuario, id);
+        return escopo.filtrar(usuario, regra.recurso, resultado);
+      })
+    );
     registrados.add(canal);
   }
 
@@ -27,50 +82,83 @@ export function registrarHandlers(servicos: Servicos): void {
     TAtualizar extends object
   >(
     canais: CanaisCrud,
-    servico: ServicoCrud<TDto, TCriar, TAtualizar>
+    servico: ServicoCrud<TDto, TCriar, TAtualizar>,
+    recurso: Recurso
   ): void {
-    registrar(canais.LISTAR, (entrada) => servico.listar(entrada));
-    registrar(canais.OBTER, (entrada) => servico.obter(entrada));
-    registrar(canais.CRIAR, (entrada) => servico.criar(entrada));
-    registrar(canais.ATUALIZAR, (entrada) => servico.atualizar(entrada));
-    registrar(canais.EXCLUIR, (entrada) => servico.excluir(entrada));
+    registrar(canais.LISTAR, { acao: 'listar', recurso }, (entrada) => servico.listar(entrada));
+    registrar(canais.OBTER, { acao: 'obter', recurso }, (entrada) => servico.obter(entrada));
+    registrar(canais.CRIAR, { acao: 'criar', recurso }, (entrada) => servico.criar(entrada));
+    registrar(canais.ATUALIZAR, { acao: 'editar', recurso }, (entrada) =>
+      servico.atualizar(entrada)
+    );
+    registrar(canais.EXCLUIR, { acao: 'excluir', recurso }, (entrada) => servico.excluir(entrada));
   }
 
-  registrarCrud(CANAIS.ALUNO, servicos.alunos);
-  registrarCrud(CANAIS.PROFESSOR, servicos.professores);
-  registrarCrud(CANAIS.INSTRUMENTO, servicos.instrumentos);
-  registrarCrud(CANAIS.INSTRUMENTO_ESTUDO, servicos.instrumentosEstudo);
-  registrarCrud(CANAIS.TURMA, servicos.turmas);
-  registrarCrud(CANAIS.MATRICULA, servicos.matriculas);
-  registrarCrud(CANAIS.AULA, servicos.aulas);
-  registrarCrud(CANAIS.MENSALIDADE, servicos.mensalidades);
-  registrarCrud(CANAIS.PAGAMENTO, servicos.pagamentos);
-  registrarCrud(CANAIS.EMPRESTIMO, servicos.emprestimos);
-  registrarCrud(CANAIS.PRODUTO, servicos.produtos);
-  registrarCrud(CANAIS.USUARIO, servicos.usuarios);
+  function registrarNaoImplementado(canal: string, regra: Regra): void {
+    registrar(canal, regra, () => {
+      throw new ErroDeDominio('INTERNO', `Canal ${canal} ainda não implementado nesta etapa.`);
+    });
+  }
 
-  registrar(CANAIS.AULA_STATUS.ALTERAR, (entrada) => servicos.aulas.alterarStatus(entrada));
-  registrar(CANAIS.MENSALIDADE_NEGOCIO.CALCULAR_SALDO, (entrada) =>
-    servicos.mensalidades.calcularSaldo(entrada)
+  registrar(CANAIS.AUTH.LOGIN, null, (entrada, _usuario, id) => sessoes.login(id, entrada));
+  registrar(CANAIS.AUTH.LOGOUT, null, (_entrada, _usuario, id) => sessoes.logout(id));
+  registrar(CANAIS.AUTH.SESSAO, null, (_entrada, _usuario, id) => sessoes.sessao(id));
+
+  registrarCrud(CANAIS.ALUNO, servicos.alunos, 'aluno');
+  registrarCrud(CANAIS.PROFESSOR, servicos.professores, 'professor');
+  registrarCrud(CANAIS.INSTRUMENTO, servicos.instrumentos, 'instrumento');
+  registrarCrud(CANAIS.INSTRUMENTO_ESTUDO, servicos.instrumentosEstudo, 'instrumentoEstudo');
+  registrarCrud(CANAIS.TURMA, servicos.turmas, 'turma');
+  registrarCrud(CANAIS.MATRICULA, servicos.matriculas, 'matricula');
+  registrarCrud(CANAIS.AULA, servicos.aulas, 'aula');
+  registrarCrud(CANAIS.MENSALIDADE, servicos.mensalidades, 'mensalidade');
+  registrarCrud(CANAIS.PAGAMENTO, servicos.pagamentos, 'pagamento');
+  registrarCrud(CANAIS.EMPRESTIMO, servicos.emprestimos, 'emprestimo');
+  registrarCrud(CANAIS.PRODUTO, servicos.produtos, 'produto');
+  registrarCrud(CANAIS.USUARIO, servicos.usuarios, 'usuario');
+
+  registrar(CANAIS.AULA_STATUS.ALTERAR, { acao: 'editar', recurso: 'aula' }, (entrada) =>
+    servicos.aulas.alterarStatus(entrada)
   );
-  registrar(CANAIS.MENSALIDADE_NEGOCIO.LISTAR_ATRASADAS, (entrada) =>
-    servicos.mensalidades.listarAtrasadas(entrada)
+  registrar(
+    CANAIS.MENSALIDADE_NEGOCIO.CALCULAR_SALDO,
+    { acao: 'listar', recurso: 'mensalidade' },
+    (entrada) => servicos.mensalidades.calcularSaldo(entrada)
   );
-  registrar(CANAIS.EMPRESTIMO_NEGOCIO.DEVOLVER, (entrada) => servicos.emprestimos.devolver(entrada));
-  registrar(CANAIS.EMPRESTIMO_NEGOCIO.LISTAR_ABERTOS, () => servicos.emprestimos.listarAbertos());
-  registrar(CANAIS.PRODUTO_NEGOCIO.RECALCULAR_PRECO, (entrada) =>
-    servicos.produtos.recalcularPreco(entrada)
+  registrar(
+    CANAIS.MENSALIDADE_NEGOCIO.LISTAR_ATRASADAS,
+    { acao: 'listar', recurso: 'mensalidade' },
+    (entrada) => servicos.mensalidades.listarAtrasadas(entrada)
+  );
+  registrar(CANAIS.EMPRESTIMO_NEGOCIO.DEVOLVER, { acao: 'editar', recurso: 'emprestimo' }, (entrada) =>
+    servicos.emprestimos.devolver(entrada)
+  );
+  registrar(
+    CANAIS.EMPRESTIMO_NEGOCIO.LISTAR_ABERTOS,
+    { acao: 'listar', recurso: 'emprestimo' },
+    () => servicos.emprestimos.listarAbertos()
+  );
+  registrar(
+    CANAIS.PRODUTO_NEGOCIO.RECALCULAR_PRECO,
+    { acao: 'editar', recurso: 'produto' },
+    (entrada) => servicos.produtos.recalcularPreco(entrada)
   );
 
-  // Substituído pela autenticação real na etapa 4.
-  registrar(CANAIS.AUTH.SESSAO, () => null);
+  // Integrações e agendador chegam na etapa 5; aqui já exigem sessão e perfil.
+  registrarNaoImplementado(CANAIS.CEP.CONSULTAR, { acao: 'consultar', recurso: 'cep' });
+  registrarNaoImplementado(CANAIS.COTACAO.CONSULTAR, { acao: 'consultar', recurso: 'cotacao' });
+  registrarNaoImplementado(CANAIS.TRADUCAO.TRADUZIR, { acao: 'traduzir', recurso: 'traducao' });
+  registrarNaoImplementado(CANAIS.LEMBRETE.PROCESSAR_AMANHA, {
+    acao: 'processar',
+    recurso: 'lembrete'
+  });
+  registrarNaoImplementado(CANAIS.LEMBRETE.LISTAR, { acao: 'listar', recurso: 'lembrete' });
 
+  // Qualquer canal futuro sem regra explícita é fail-closed (somente admin).
   for (const canal of TODOS_OS_CANAIS) {
     if (registrados.has(canal)) {
       continue;
     }
-    registrar(canal, () => {
-      throw new ErroDeDominio('INTERNO', `Canal ${canal} ainda não implementado.`);
-    });
+    registrarNaoImplementado(canal, { acao: 'obter', recurso: 'usuario' });
   }
 }

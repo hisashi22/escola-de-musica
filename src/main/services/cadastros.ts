@@ -89,6 +89,17 @@ export class ServicoAlunos extends ServicoCrud<AlunoDTO, CriarAlunoInput, Atuali
 
     return alteracoes;
   }
+
+  /** Base do agendador da etapa 5: consentimento válido é condição necessária. */
+  listarElegiveisLembrete(): AlunoDTO[] {
+    return this.listar().filter(
+      (aluno) =>
+        aluno.ativo &&
+        aluno.optInLembrete &&
+        aluno.telegramChatId !== undefined &&
+        aluno.consentimentoEm !== undefined
+    );
+  }
 }
 
 export class ServicoProfessores extends ServicoCrud<
