@@ -1,0 +1,10 @@
+node_modules/
+out/
+dist/
+.env
+*.log
+coverage/
+dados/
+.DS_Store
+Thumbs.db
+.vscode/
