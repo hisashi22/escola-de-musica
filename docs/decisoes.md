@@ -73,3 +73,27 @@ Vitest roda services contra um SQLite `:memory:` aplicando as mesmas migrations,
 ## 18. Logs mascarados por chave
 
 Um único `logger.ts` aplica máscara em `senha`, `senha_hash`, `token`, `chat_id`, `telegram_chat_id` e e-mail. Centralizar evita que cada desenvolvedor esqueça um `console.log` com dado sensível em algum adapter.
+
+## 19. SQL das migrations importado como texto
+
+Os arquivos `.sql` são importados com `?raw` pelo `Migrador`. Assim o mesmo arquivo serve ao `electron-vite dev` e ao bundle de produção, sem ler disco em runtime (o caminho de `app.getAppPath()` muda quando o app é empacotado) e sem duplicar SQL em string dentro de `.ts`. A declaração de tipos vem de `src/types/assets.d.ts`.
+
+## 20. Tabela `_migrations` e aplicação transacional
+
+Cada migration é aplicada dentro de uma transação que também grava `versao` e `nome` em `_migrations`. Se um `exec` falhar no meio, o banco não fica com schema pela metade e a migration será tentada de novo na próxima inicialização. A ordem do array em `migrador.ts` é a ordem de aplicação; migrations já publicadas nunca são reordenadas nem editadas — mudanças passam por um novo arquivo.
+
+## 21. Índice único parcial para empréstimo aberto
+
+`emprestimos` não usa `UNIQUE(instrumento_id)` porque o mesmo bem pode ser emprestado várias vezes ao longo do tempo. O que não pode existir é **mais de um empréstimo sem devolução**, então usamos `CREATE UNIQUE INDEX ... WHERE data_devolucao IS NULL`. Isso garante a regra no banco (e não só no service) sem bloquear o histórico. O mesmo padrão é usado no log de lembretes, que já tem `UNIQUE(aula_id, aluno_id)` na tabela.
+
+## 22. Repositório base com validação de nomes e cache de statements
+
+`RepositorioBase` monta SQL com nomes de coluna vindos apenas das subclasses e valida cada identificador com regex antes de usar; valores do chamador entram sempre como parâmetros `?`. A validação é chamada no primeiro uso em vez do construtor porque, em JavaScript, os campos da subclasse só são inicializados **depois** do `super()` — validar no construtor do pai via `this.colunas` lançava `undefined`. Os `Statement`s preparados ficam em cache por string de SQL, evitando recompilação a cada chamada.
+
+## 23. `colunasVisiveis` para usuários
+
+`RepositorioUsuarios` declara `senha_hash` entre as colunas graváveis, mas a lista de leitura omite esse campo. O login precisa do hash (`obterPorEmailComHash`), enquanto a listagem/DTO nunca o devolve. Isso evita que um futuro `listar()` de usuários vaze credenciais para o renderer por acidente.
+
+## 24. Seed de instrumentos de estudo em migration separada
+
+A `002_seed_instrumentos_estudo.sql` usa `INSERT OR IGNORE` e fica distinta do schema. Assim o catálogo mínimo é reprodutível em qualquer máquina, mas não polui a migration estrutural — se a escola quiser editar o catálogo depois, não precisa mexer em `001_init.sql`.
