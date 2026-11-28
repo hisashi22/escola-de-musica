@@ -241,6 +241,8 @@ export interface RegistroLembreteDTO {
   enviadoEm?: string;
 }
 
+export type LembreteDTO = RegistroLembreteDTO;
+
 export interface ResultadoEnvioDTO {
   status: 'enviado' | 'dry_run';
   mensagem?: string;

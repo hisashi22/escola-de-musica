@@ -46,7 +46,7 @@ O que eu entrego para elas são **services + contratos IPC + DTOs**, não telas.
 | --- | --- | --- | --- | --- |
 | 0 | Planejamento | este documento + docs de arquitetura/dados/contratos/segurança/APIs/decisões + README | PDFs de referência | `docs: consolida planejamento e contratos da frente backend` |
 | 1 | Fundação | Electron + TypeScript + Vite/tsc, config de ambiente, `window.api` tipado no preload, skeleton do main, scripts npm | Etapa 0 | `feat: fundamenta app Electron TypeScript com IPC tipado` |
-| 2 | Schema | migrations versionadas, conexão, migrador, repositórios base, FKs/índices, seed de perfis | Etapa 1 | `feat: cria schema SQLite versionado e repositórios base` |
+| 2 | Schema | migrations versionadas, conexão, migrador, repositórios base, FKs/índices, seed do catálogo de instrumentos de estudo | Etapa 1 | `feat: cria schema SQLite versionado e repositórios base` |
 | 3 | CRUD base | CRUD das entidades + regras de negócio (mensalidade/saldo, empréstimo, status de aula, unicidade de matrícula) | Etapa 2 | `feat: implementa CRUD e regras de negócio em services` |
 | 4 | Auth e segurança | bcrypt, login/sessão por `webContents`, RBAC, validação zod nos controllers, máscara de logs, LGPD/consentimento | Etapas 1 e 3 | `feat: adiciona autenticacao RBAC e validacao de entradas` |
 | 5 | Integrações | adaptadores ViaCEP/Frankfurter/MyMemory/Telegram + agendador de lembretes + dry-run | Etapas 2, 3 e 4 | `feat: integra CEP cambio traducao e lembretes por adaptadores` |

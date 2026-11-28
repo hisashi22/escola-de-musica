@@ -2,7 +2,9 @@ import { app, BrowserWindow } from 'electron';
 import { criarJanela } from './app/criarJanela';
 import { carregarAmbiente } from './config/ambiente';
 import { abrirBanco, fecharBanco } from './db/conexao';
+import { Migrador } from './db/migrador';
 import { registrarHandlers } from './ipc/registrarHandlers';
+import { Repositorios } from './repositorios';
 import { logger } from './seguranca/logger';
 
 function inicializar(): void {
@@ -17,6 +19,12 @@ function inicializar(): void {
 
   const banco = abrirBanco(ambiente.APP_DB_PATH);
   logger.info('Banco SQLite aberto', { caminho: ambiente.APP_DB_PATH, nodeEnv: ambiente.NODE_ENV });
+
+  const quantidade = new Migrador(banco).aplicar();
+  logger.info('Migrations verificadas', { aplicadasAgora: quantidade });
+
+  const repositorios = new Repositorios(banco);
+  logger.info('Repositórios instanciados', { quantidade: Object.keys(repositorios).length });
 
   registrarHandlers();
 
