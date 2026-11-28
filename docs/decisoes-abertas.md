@@ -16,9 +16,11 @@ Estes são os pontos que a equipe ainda precisa confirmar. Para cada um há um *
 | 10 | Framework do renderer | **React + TypeScript** (Anna decide; contrato é `window.api`) | Outro framework não afeta o backend | Sugestão; Anna confirma |
 | 11 | Cotação manual | **Permitida**, obrigando `justificativa` e gravando `cotacao_fonte='manual'` | Proibir ajuste manual exigiria outra política de precificação | Default adotado no plano; confirmar |
 | 12 | Periodicidade do agendador | **A cada 10 minutos** no processo main, com `LEMBRETE_INTERVALO_MINUTOS` configurável | Intervalo maior reduz chamadas mas atrasa recuperação de falhas | Sugestão; ajustável por env |
-| 13 | Repositório GitHub e colaborador | Branch `feat/backend-arquitetura-hisashi`, PR para `main`; **`willcotil` com permissão Write** desde o início | Sem remote definido não há PR; preciso da URL do repositório | **Bloqueante para commit/PR** |
-| 14 | Identidade de autor dos commits | Usar o git global detectado: **`hisashi22 <kauaichikawa5221@gmail.com>`** | Outro e-mail muda a autoria exigida pela avaliação | **Bloqueante para commit** |
+| 13 | Repositório GitHub e colaborador | Branch `feat/backend-arquitetura-hisashi`, PR para `main`; **`willcotil` com permissão Write** desde o início | Sem remote definido não há PR; preciso da URL do repositório | Remote resolvido (`hisashi22/escola-de-musica`); colaborador o Hisashi fará depois |
+| 14 | Identidade de autor dos commits | Usar o git global detectado: **`hisashi22 <kauaichikawa5221@gmail.com>`** | Outro e-mail muda a autoria exigida pela avaliação | Resolvido: usada nos commits `7916800`, `cbc25f7` e `829e733` |
+| 15 | Transições de status da aula | **`agendada → realizada/reposição/cancelada`; `reposição → realizada/cancelada`; `realizada` e `cancelada` terminais** | Outra regra (ex.: reabrir cancelada) exige atualizar `TRANSICOES_AULA` e os testes | Default adotado na etapa 3; confirmar |
+| 16 | Cancelamento de mensalidade | **Sem canal dedicado na etapa 3**; status `cancelada` preservado quando já gravado, nunca sobrescrito pelo cálculo de saldo | Se a escola cancelar mensalidades pela UI, adicionar `mensalidade:cancelar` ao contrato | Sugestão; validar com a Ana Júlia |
 
 ## Itens que NÃO são bloqueantes para começar
 
-Os itens 1–12 podem seguir com o default enquanto eu construo fundação, schema e CRUD. O contrato dos adaptadores permite trocar provedor depois sem retrabalho no service. Somente os itens 13 e 14 impedem o primeiro commit/PR.
+Os itens 1–12 e 15–16 podem seguir com o default enquanto eu construo fundação, schema, CRUD e integrações. O contrato dos adaptadores permite trocar provedor depois sem retrabalho no service. Os itens 13 e 14, que impediam o primeiro commit, já foram resolvidos.

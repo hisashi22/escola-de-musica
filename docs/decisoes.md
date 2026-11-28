@@ -97,3 +97,39 @@ Cada migration é aplicada dentro de uma transação que também grava `versao` 
 ## 24. Seed de instrumentos de estudo em migration separada
 
 A `002_seed_instrumentos_estudo.sql` usa `INSERT OR IGNORE` e fica distinta do schema. Assim o catálogo mínimo é reprodutível em qualquer máquina, mas não polui a migration estrutural — se a escola quiser editar o catálogo depois, não precisa mexer em `001_init.sql`.
+
+## 25. Entrada `unknown` limite a fronteira IPC
+
+Todos os métodos públicos dos services recebem `unknown` e só confiam no valor depois de `schema.parse(...)`. Nenhum handler usa `as` para transformar o que veio do renderer. Isso honra a decisão 10 na prática: um renderer comprometido não consegue escolher colunas SQL nem campos extras.
+
+## 26. Um único conversor de erro para `Resposta<T>`
+
+`responder()` executa o service e transforma `ErroDeDominio`, `ZodError` e `SQLITE_CONSTRAINT_*` em `ErroApp`. Qualquer outra exceção vira `INTERNO` com mensagem genérica e é registrada no log com máscara. Assim o renderer sempre recebe o discriminated union e nunca vê stack, SQL ou token.
+
+## 27. Exclusão lógica centralizada no service
+
+`ServicoCrud` consulta `campoAtivo`/`colunaAtiva`: `excluir` atualiza `ativo = 0` (ou `ativa = 0`) em vez de apagar a linha, e `listar` oculta inativos a menos que o chamador peça `ativo: false`. Isso evita que cada service reimplemente a regra e mantém as FKs `RESTRICT` intactas. Entidades sem histórico próprio (aulas, pagamentos, empréstimos, mensalidades) continuam com exclusão física.
+
+## 28. Transição de aula como autômato finito
+
+A tabela `TRANSICOES_AULA` define explicitamente o que é permitido: `agendada` pode virar `realizada`, `reposição` ou `cancelada`; `reposição` pode virar `realizada` ou `cancelada`; `realizada` e `cancelada` são terminais. `alterarStatus` e `atualizar` compartilham a mesma validação, para não haver dois caminhos com regras diferentes.
+
+## 29. Status de mensalidade derivado e persistido
+
+`calcularSaldo` usa `valor_cents`, a soma de pagamentos e o relógio injetado para derivar `paga`, `atrasada` ou `aberta`. Toda criação/alteração/exclusão de pagamento recalcula o status gravado, em transação. O relógio é injetado porque "atrasado" depende da data atual; nos testes ele é fixo, então `diasAtraso` é determinístico.
+
+## 30. Empréstimo e disponibilidade na mesma transação
+
+Criar empréstimo marca `instrumentos.disponivel = 0` e devolver marca `1` dentro da mesma transação SQLite do `INSERT`/`UPDATE`. Sem isso, uma falha entre as duas operações deixaria o bem indisponível sem empréstimo ativo (ou vice-versa). A checagem de service complementa o índice único parcial da migration com mensagens amigáveis.
+
+## 31. Preço BRL com arredondamento único
+
+`calcularPrecoBrlCents` faz toda a conta em inteiros (`USD cents × micros × (10000 + bps) / 1e6 / 10000`) e arredonda só no fim. Cotação informada manualmente exige justificativa e grava `cotacao_fonte='manual'`; a busca automática no Frankfurter entra na etapa 5 e reaproveita o mesmo método.
+
+## 32. Hash de senha já no service de usuário
+
+`ServicoUsuarios` usa `hashSync` do `bcryptjs` com `bcryptRounds` do ambiente na criação e na troca de senha. A sincronia evita espalhar `async` por todos os services nesta etapa, e o custo 4 nos testes mantém a suíte rápida. `colunasVisiveis` do repositório garante que `senha_hash` nunca apareça em `listar` ou `obter`. Login, sessão e RBAC ficam para a etapa 4.
+
+## 33. Matrícula validada em transação
+
+Capacidade da turma, duplicata `aluno+turma`, vínculos ativos e exclusão lógica são verificados no service dentro da transação que faz o `INSERT`. O repositório continua com `UNIQUE(aluno_id, turma_id)` como última linha de defesa; a checagem prévia só melhora a mensagem de erro e impede que a exclusão lógica esconda uma duplicata.

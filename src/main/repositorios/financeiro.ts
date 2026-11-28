@@ -21,6 +21,17 @@ export class RepositorioMensalidades extends RepositorioBase<MensalidadeDTO> {
     const linhas = this.preparar(sql).all(alunoId) as Array<Record<string, unknown>>;
     return linhas.map((linha) => this.mapear(linha));
   }
+
+  listarAteVencimento(vencimento: string): MensalidadeDTO[] {
+    const sql = `SELECT ${this.colunasParaLeitura} FROM ${this.tabela}
+      WHERE vencimento <= ? ORDER BY vencimento, id`;
+    const linhas = this.preparar(sql).all(vencimento) as Array<Record<string, unknown>>;
+    return linhas.map((linha) => this.mapear(linha));
+  }
+
+  atualizarStatus(id: number, status: MensalidadeDTO['status']): boolean {
+    return this.atualizar(id, { status });
+  }
 }
 
 export class RepositorioPagamentos extends RepositorioBase<PagamentoDTO> {

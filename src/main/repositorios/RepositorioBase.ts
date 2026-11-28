@@ -19,6 +19,11 @@ export abstract class RepositorioBase<T extends { id: number }> {
 
   constructor(protected readonly banco: Conexao) {}
 
+  /** Executa várias operações do repositório em uma única transação SQLite. */
+  transacionar<TSaida>(executar: () => TSaida): TSaida {
+    return this.banco.transaction(executar)();
+  }
+
   listar(): T[] {
     const sql = `SELECT ${this.colunasParaLeitura} FROM ${this.tabela} ORDER BY id`;
     const linhas = this.preparar(sql).all() as Array<Record<string, unknown>>;

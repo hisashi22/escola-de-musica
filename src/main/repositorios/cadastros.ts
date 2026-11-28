@@ -59,6 +59,10 @@ export class RepositorioInstrumentos extends RepositorioBase<InstrumentoDTO> {
     'atualizado_em'
   ] as const;
   protected readonly colunasBooleanas = ['disponivel', 'ativo'] as const;
+
+  definirDisponibilidade(id: number, disponivel: boolean): boolean {
+    return this.atualizar(id, { disponivel });
+  }
 }
 
 export class RepositorioInstrumentosEstudo extends RepositorioBase<InstrumentoEstudoDTO> {

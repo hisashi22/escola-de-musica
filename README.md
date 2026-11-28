@@ -2,7 +2,7 @@
 
 Sistema desktop para substituir a gestão em caderno de uma escola de música: alunos, professores, instrumentos físicos, instrumentos estudados, turmas/aulas, mensalidades/pagamentos, empréstimos, produtos para revenda, tradução, CEP e lembretes.
 
-**Status atual:** etapa 2 (schema versionado + repositórios base) implementada e validada; próximo marco é CRUD/auth/segurança da etapa 3. Ver [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
+**Status atual:** etapa 3 (CRUD completo em services + regras de negócio) implementada e validada; próximo marco é autenticação/RBAC da etapa 4. Ver [`docs/plano-de-trabalho.md`](docs/plano-de-trabalho.md).
 
 ## Documentação
 
