@@ -8,8 +8,10 @@ import { ehTela, ITENS_NAVEGACAO, TELA_INICIAL, type Tela } from './lib/navegaca
 import { AlunosPage } from './pages/AlunosPage';
 import { AulasPage } from './pages/AulasPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { EmprestimosPage } from './pages/EmprestimosPage';
 import { InstrumentosEstudoPage } from './pages/InstrumentosEstudoPage';
 import { InstrumentosPage } from './pages/InstrumentosPage';
+import { LembretesPage } from './pages/LembretesPage';
 import { LoginPage } from './pages/LoginPage';
 import { MatriculasPage } from './pages/MatriculasPage';
 import { MensalidadesPage } from './pages/MensalidadesPage';
@@ -17,6 +19,7 @@ import { PagamentosPage } from './pages/PagamentosPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProdutosPage } from './pages/ProdutosPage';
 import { ProfessoresPage } from './pages/ProfessoresPage';
+import { TraducaoPage } from './pages/TraducaoPage';
 import { TurmasPage } from './pages/TurmasPage';
 import styles from './App.module.css';
 
@@ -127,6 +130,12 @@ export function App(): React.JSX.Element {
         return <PagamentosPage />;
       case 'produtos':
         return <ProdutosPage />;
+      case 'emprestimos':
+        return <EmprestimosPage />;
+      case 'lembretes':
+        return <LembretesPage />;
+      case 'traducao':
+        return <TraducaoPage />;
       default:
         return <PlaceholderPage titulo={ROTULOS[tela]} />;
     }

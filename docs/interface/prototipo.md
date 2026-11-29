@@ -2,7 +2,7 @@
 
 **Status:** aprovado pela Anna em 29/11/2026 ("pode seguir"). Defaults registrados em `docs/interface/decisoes.md`.
 
-**Implementação (29/11/2026):** concluídos os marcos de fundação, Login/Shell/Dashboard e os quatro cadastros iniciais (Alunos, Professores, Instrumentos físicos e Instrumentos de estudo). Telas de Ensino, Financeiro e Operação seguem com placeholder navegável; nenhum contrato novo foi criado.
+**Implementação (29/11/2026):** concluídos os marcos de fundação, Login/Shell/Dashboard, cadastros (Alunos, Professores, Instrumentos físicos e de estudo), Ensino (Turmas, Matrículas, Aulas com troca de status), Financeiro (Mensalidades com consulta de saldo, Pagamentos, Produtos com cotação), Operação (Empréstimos com devolução, Lembretes com simulação/confirmação) e Utilitários (Tradução). Permanece como placeholder apenas **Configurações / sobre**, que não consome nenhum canal do contrato. Nenhum contrato novo foi criado.
 
 **Fonte de verdade dos dados:** `docs/contratos-ipc.md` e `src/shared/tipos.ts` (Hisashi). Este protótipo **não cria canais novos** e **não define regras de negócio**: apenas organiza o que o backend já expõe em fluxos de uso.
 

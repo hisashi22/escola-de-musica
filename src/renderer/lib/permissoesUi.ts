@@ -12,6 +12,7 @@ export type AcaoUi =
   | 'gerenciarFinanceiro'
   | 'excluirPagamento'
   | 'gerenciarEmprestimos'
+  | 'excluirEmprestimo'
   | 'processarLembretes'
   | 'verLogLembretes'
   | 'gerenciarUsuarios';
@@ -26,6 +27,7 @@ const MATRIZ: Readonly<Record<AcaoUi, readonly Perfil[]>> = {
   gerenciarFinanceiro: ['admin', 'recepcionista'],
   excluirPagamento: ['admin'],
   gerenciarEmprestimos: ['admin', 'recepcionista'],
+  excluirEmprestimo: ['admin'],
   processarLembretes: ['admin'],
   verLogLembretes: ['admin', 'recepcionista'],
   gerenciarUsuarios: ['admin']
