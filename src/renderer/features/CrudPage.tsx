@@ -14,7 +14,7 @@ import {
 } from '../components';
 import { useForm } from '../hooks/useForm';
 import { useSessao } from '../hooks/useSessao';
-import { useToasts } from '../hooks/useToasts';
+import { useToasts, type ToastTipo } from '../hooks/useToasts';
 import { mensagemAmigavel } from '../lib/erros';
 import type { AcaoUi } from '../lib/permissoesUi';
 import styles from './CrudPage.module.css';
@@ -44,6 +44,12 @@ export interface CrudPageProps<Leitura, Criar> {
     criar?: AcaoUi;
     excluir?: AcaoUi;
   };
+  /** Ações específicas da entidade (ex.: trocar status de aula), antes de Editar/Arquivar. */
+  acoesAdicionais?: (
+    item: Leitura,
+    recarregar: () => Promise<void>,
+    notificar: (tipo: ToastTipo, mensagem: string) => void
+  ) => ReactNode;
   rotuloExcluir?: string;
   mensagemExcluir?: (item: Leitura) => string;
   placeholderBusca?: string;
@@ -62,6 +68,7 @@ export function CrudPage<Leitura, Criar extends object>({
   normalizar,
   renderizarFormulario,
   acoes,
+  acoesAdicionais,
   rotuloExcluir = 'Excluir',
   mensagemExcluir,
   placeholderBusca
@@ -188,6 +195,7 @@ export function CrudPage<Leitura, Criar extends object>({
         onTentarNovamente={() => void carregar()}
         acoes={(item) => (
           <div className={styles.acoesLinha}>
+            {acoesAdicionais?.(item, carregar, toasts.adicionar)}
             <Button size="sm" onClick={() => abrirEditar(item)}>
               Editar
             </Button>

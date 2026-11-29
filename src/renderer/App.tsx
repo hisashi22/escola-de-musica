@@ -6,12 +6,15 @@ import { api } from './lib/clienteApi';
 import { mensagemAmigavel } from './lib/erros';
 import { ehTela, ITENS_NAVEGACAO, TELA_INICIAL, type Tela } from './lib/navegacao';
 import { AlunosPage } from './pages/AlunosPage';
+import { AulasPage } from './pages/AulasPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { InstrumentosEstudoPage } from './pages/InstrumentosEstudoPage';
 import { InstrumentosPage } from './pages/InstrumentosPage';
 import { LoginPage } from './pages/LoginPage';
+import { MatriculasPage } from './pages/MatriculasPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { ProfessoresPage } from './pages/ProfessoresPage';
+import { TurmasPage } from './pages/TurmasPage';
 import styles from './App.module.css';
 
 const ROTULOS: Record<Tela, string> = {
@@ -109,6 +112,12 @@ export function App(): React.JSX.Element {
         return <InstrumentosPage />;
       case 'instrumentosEstudo':
         return <InstrumentosEstudoPage />;
+      case 'turmas':
+        return <TurmasPage />;
+      case 'matriculas':
+        return <MatriculasPage />;
+      case 'aulas':
+        return <AulasPage />;
       default:
         return <PlaceholderPage titulo={ROTULOS[tela]} />;
     }
