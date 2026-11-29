@@ -12,7 +12,10 @@ import { InstrumentosEstudoPage } from './pages/InstrumentosEstudoPage';
 import { InstrumentosPage } from './pages/InstrumentosPage';
 import { LoginPage } from './pages/LoginPage';
 import { MatriculasPage } from './pages/MatriculasPage';
+import { MensalidadesPage } from './pages/MensalidadesPage';
+import { PagamentosPage } from './pages/PagamentosPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { ProdutosPage } from './pages/ProdutosPage';
 import { ProfessoresPage } from './pages/ProfessoresPage';
 import { TurmasPage } from './pages/TurmasPage';
 import styles from './App.module.css';
@@ -118,6 +121,12 @@ export function App(): React.JSX.Element {
         return <MatriculasPage />;
       case 'aulas':
         return <AulasPage />;
+      case 'mensalidades':
+        return <MensalidadesPage />;
+      case 'pagamentos':
+        return <PagamentosPage />;
+      case 'produtos':
+        return <ProdutosPage />;
       default:
         return <PlaceholderPage titulo={ROTULOS[tela]} />;
     }

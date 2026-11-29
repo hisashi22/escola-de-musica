@@ -56,7 +56,7 @@ export interface CampoBaseProps {
 }
 
 export interface InputProps extends CampoBaseProps {
-  type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'number';
+  type?: 'text' | 'email' | 'password' | 'date' | 'time' | 'month' | 'number';
   inputMode?: 'text' | 'numeric' | 'tel' | 'email';
   maxLength?: number;
 }
