@@ -17,6 +17,11 @@ Sistema desktop para substituir a gestão em caderno de uma escola de música: a
 | `docs/decisoes.md` | justificativas das decisões não óbvias |
 | `docs/decisoes-abertas.md` | pontos aguardando confirmação e defaults sugeridos |
 | `docs/verificacao-final.md` | comandos executados, cobertura de erros e pendências externas |
+| `docs/interface/prototipo.md` | fluxos, navegação e lista de telas da frente Anna |
+| `docs/interface/componentes.md` | inventário de componentes e props |
+| `docs/interface/contratos-necessarios.md` | operações desejáveis ainda não presentes no contrato |
+| `docs/interface/decisoes.md` | decisões de UI/UX e justificativas |
+| `docs/interface/entrega.md` | resumo da entrega da interface, checks e pendências |
 
 ---
 
