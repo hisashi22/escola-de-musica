@@ -30,18 +30,16 @@ JS/TS do renderer sem `any`, sem `ipcRenderer`, sem `fetch`, sem `localStorage/s
 - N1–N5 em `docs/interface/contratos-necessarios.md` aguardam Hisashi/Ana Júlia; nenhuma bloqueia a interface.
 - N4: "parcial" está implementado como **rótulo visual derivado de saldo**; o status oficial continua sendo `SaldoMensalidadeDTO.status`.
 - `better-sqlite3` foi instalado com `--ignore-scripts` neste Windows (Node 26 sem Python). Isso não afeta typecheck/teste/build da interface; a reconstrução do binário nativo deve ser tratada pela frente de arquitetura.
+- **Colaborador `willcotil` (pendente):** a conta já possui permissão `read`, mas a concessão de `push` não foi possível com a credencial da Anna (`write`, sem admin). A API retornou `404` ao tentar `PUT /collaborators/willcotil`. Precisa ser feito por uma conta admin (Hisashi) pelo caminho abaixo ou por um token com *Administration: write*. Nenhuma alteração foi aplicada no repositório com essa tentativa.
 
-## Comandos para revisão (não executados)
+## Revisão no GitHub
 
-```powershell
-$git = 'C:\Program Files\Git\cmd\git.exe'
-& $git remote add origin https://github.com/hisashi22/escola-de-musica.git
-& $git push -u origin feat/interface-anna
-gh pr create --base main --head feat/interface-anna --fill
-```
+Remote `origin` configurado, branch enviada e **PR #6 aberto** (https://github.com/hisashi22/escola-de-musica/pull/6, `main` ← `feat/interface-anna`). A branch foi rebaseada sobre o `main` remoto porque o commit inicial local não tinha histórico comum com o repositório.
 
-Para adicionar `willcotil` como colaborador (somente com autorização e `gh` autenticado):
+Para conceder `push` a `willcotil` (com conta/token admin):
 
 ```powershell
+# Via site: Settings → Collaborators → Add people → willcotil → Write
+# Via gh (com admin):
 gh api -X PUT repos/hisashi22/escola-de-musica/collaborators/willcotil -f permission=push
 ```
