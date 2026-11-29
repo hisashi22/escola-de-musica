@@ -1,6 +1,8 @@
 # Protótipo de interface — Escola de Música (frente Anna)
 
-**Status:** aprovado pela Anna em 29/11/2026 ("pode seguir"). Defaults registrados em `docs/interface/decisoes.md`. Nenhum código de tela foi escrito ainda.
+**Status:** aprovado pela Anna em 29/11/2026 ("pode seguir"). Defaults registrados em `docs/interface/decisoes.md`.
+
+**Implementação (29/11/2026):** concluídos os marcos de fundação, Login/Shell/Dashboard e os quatro cadastros iniciais (Alunos, Professores, Instrumentos físicos e Instrumentos de estudo). Telas de Ensino, Financeiro e Operação seguem com placeholder navegável; nenhum contrato novo foi criado.
 
 **Fonte de verdade dos dados:** `docs/contratos-ipc.md` e `src/shared/tipos.ts` (Hisashi). Este protótipo **não cria canais novos** e **não define regras de negócio**: apenas organiza o que o backend já expõe em fluxos de uso.
 

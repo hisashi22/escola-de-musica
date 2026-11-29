@@ -49,3 +49,14 @@ textarea {
 [aria-hidden='true'] {
   pointer-events: none;
 }
+
+.campoComAcao {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.campoComAcao > div:first-child {
+  flex: 1;
+}
+

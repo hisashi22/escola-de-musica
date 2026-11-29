@@ -1,0 +1,20 @@
+.acoesLinha {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.formulario {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+}
+
+.erroGeral {
+  margin: 0 0 14px;
+  padding: 8px 10px;
+  border-radius: var(--raio);
+  background: #fdeeee;
+  color: var(--cor-perigo);
+  font-size: 13px;
+}

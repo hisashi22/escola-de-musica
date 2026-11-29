@@ -6,6 +6,7 @@ export type AcaoUi =
   | 'verDashboardCompleto'
   | 'gerenciarAlunos'
   | 'excluirAluno'
+  | 'excluirEstrutura'
   | 'gerenciarEstrutura'
   | 'gerenciarAulas'
   | 'gerenciarFinanceiro'
@@ -19,6 +20,7 @@ const MATRIZ: Readonly<Record<AcaoUi, readonly Perfil[]>> = {
   verDashboardCompleto: ['admin', 'recepcionista'],
   gerenciarAlunos: ['admin', 'professor', 'recepcionista'],
   excluirAluno: ['admin'],
+  excluirEstrutura: ['admin'],
   gerenciarEstrutura: ['admin', 'recepcionista'],
   gerenciarAulas: ['admin', 'professor', 'recepcionista'],
   gerenciarFinanceiro: ['admin', 'recepcionista'],

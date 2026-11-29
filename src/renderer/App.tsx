@@ -5,9 +5,13 @@ import { useSessao } from './hooks/useSessao';
 import { api } from './lib/clienteApi';
 import { mensagemAmigavel } from './lib/erros';
 import { ehTela, ITENS_NAVEGACAO, TELA_INICIAL, type Tela } from './lib/navegacao';
+import { AlunosPage } from './pages/AlunosPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { InstrumentosEstudoPage } from './pages/InstrumentosEstudoPage';
+import { InstrumentosPage } from './pages/InstrumentosPage';
 import { LoginPage } from './pages/LoginPage';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { ProfessoresPage } from './pages/ProfessoresPage';
 import styles from './App.module.css';
 
 const ROTULOS: Record<Tela, string> = {
@@ -94,10 +98,20 @@ export function App(): React.JSX.Element {
   }
 
   function conteudo(): React.JSX.Element {
-    if (tela === 'dashboard') {
-      return <DashboardPage onNavegar={setTela} />;
+    switch (tela) {
+      case 'dashboard':
+        return <DashboardPage onNavegar={setTela} />;
+      case 'alunos':
+        return <AlunosPage />;
+      case 'professores':
+        return <ProfessoresPage />;
+      case 'instrumentos':
+        return <InstrumentosPage />;
+      case 'instrumentosEstudo':
+        return <InstrumentosEstudoPage />;
+      default:
+        return <PlaceholderPage titulo={ROTULOS[tela]} />;
     }
-    return <PlaceholderPage titulo={ROTULOS[tela]} />;
   }
 
   return (
