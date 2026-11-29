@@ -25,21 +25,35 @@ export function Modal({
   bloquearFechar = false
 }: ModalProps): React.JSX.Element | null {
   const painel = useRef<HTMLDivElement>(null);
+  const abertoAntes = useRef(false);
+  const onFecharRef = useRef(onFechar);
+  onFecharRef.current = onFechar;
+
+  // Foca o primeiro elemento apenas na abertura. Refocar a cada render (por exemplo,
+  // quando o formulário muda depois de cada tecla) tira o foco do campo digitado.
+  useEffect(() => {
+    if (aberto && !abertoAntes.current) {
+      const campo = painel.current?.querySelector<HTMLElement>(
+        'input:not([type="hidden"]), select, textarea'
+      );
+      const alvo = campo ?? painel.current?.querySelector<HTMLElement>('button');
+      alvo?.focus();
+    }
+    abertoAntes.current = aberto;
+  }, [aberto]);
 
   useEffect(() => {
     if (!aberto) {
       return;
     }
-    painel.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus();
-
     function aoPressionar(evento: KeyboardEvent): void {
       if (evento.key === 'Escape' && fecharComEsc && !bloquearFechar) {
-        onFechar();
+        onFecharRef.current();
       }
     }
     document.addEventListener('keydown', aoPressionar);
     return () => document.removeEventListener('keydown', aoPressionar);
-  }, [aberto, bloquearFechar, fecharComEsc, onFechar]);
+  }, [aberto, bloquearFechar, fecharComEsc]);
 
   if (!aberto) {
     return null;

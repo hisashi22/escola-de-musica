@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { useState } from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Input } from '../src/renderer/components/Form';
@@ -85,6 +86,40 @@ describe('estados visuais dos componentes base', () => {
     expect(dialog.getAttribute('aria-modal')).toBe('true');
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(fechar).toHaveBeenCalledOnce();
+  });
+
+  it('Modal não rouba o foco do campo ao digitar em outro campo', () => {
+    function FormularioDuplo(): React.JSX.Element {
+      const [valores, setValores] = useState({ primeiro: '', segundo: '' });
+      return (
+        // onFechar inline simula o callback recriado a cada render do CrudPage.
+        <Modal aberto titulo="Novo aluno" onFechar={() => undefined}>
+          <input
+            aria-label="Primeiro"
+            value={valores.primeiro}
+            onChange={(evento) =>
+              setValores((anteriores) => ({ ...anteriores, primeiro: evento.target.value }))
+            }
+          />
+          <input
+            aria-label="Segundo"
+            value={valores.segundo}
+            onChange={(evento) =>
+              setValores((anteriores) => ({ ...anteriores, segundo: evento.target.value }))
+            }
+          />
+        </Modal>
+      );
+    }
+
+    render(<FormularioDuplo />);
+    expect(document.activeElement).toBe(screen.getByLabelText('Primeiro'));
+    const segundo = screen.getByLabelText('Segundo') as HTMLInputElement;
+    segundo.focus();
+    fireEvent.change(segundo, { target: { value: 'A' } });
+    expect(document.activeElement).toBe(segundo);
+    fireEvent.change(segundo, { target: { value: 'Anna' } });
+    expect(segundo.value).toBe('Anna');
   });
 
   it('Input divulga erro de validação por aria e role', () => {
