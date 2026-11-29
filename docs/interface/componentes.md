@@ -376,3 +376,5 @@ rotuloDiaSemana(dia: number): string;     // 0=domingo ... 6=sábado, conforme c
 1. Implementar primeiro `lib/` + `components/` + `hooks/`, com testes dos puros (`formato`, `erros`, `useForm` via Vitest + Testing Library se disponível; senão funções puras primeiro).
 2. Só depois compor as telas na ordem do protótipo.
 3. Se aparecer necessidade de operação nova, **parar** e escrever em `contratos-necessarios.md` — nunca criar atalho no renderer.
+
+**Testes já incluídos:** `tests/interface-componentes.test.tsx` cobre renderização dos estados carregando/vazio/erro, erro de campo com `aria-invalid` e fechamento de modal por `Escape` (jsdom + Testing Library).
