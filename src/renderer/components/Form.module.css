@@ -1,0 +1,146 @@
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.campo label {
+  font-weight: 600;
+  color: var(--cor-texto);
+}
+
+.controle {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  color: var(--cor-texto);
+}
+
+.controle:disabled {
+  background: #efeff3;
+  color: var(--cor-texto-suave);
+}
+
+.comErro {
+  border-color: var(--cor-perigo);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.selecao {
+  cursor: pointer;
+}
+
+.ajuda {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+}
+
+.erro {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cor-perigo);
+}
+
+.checkboxLinha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkboxLinha input {
+  width: 16px;
+  height: 16px;
+}
+
+.fieldset {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 12px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.fieldset legend {
+  font-weight: 700;
+  padding: 0 6px;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--raio);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.botao:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.md {
+  padding: 9px 16px;
+}
+
+.sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.primario {
+  background: var(--cor-primaria);
+  color: #fff;
+}
+
+.primario:hover:not(:disabled) {
+  background: var(--cor-primaria-escura);
+}
+
+.secundario {
+  background: var(--cor-superficie);
+  color: var(--cor-primaria);
+  border-color: var(--cor-borda);
+}
+
+.secundario:hover:not(:disabled) {
+  border-color: var(--cor-primaria);
+}
+
+.perigo {
+  background: var(--cor-perigo);
+  color: #fff;
+}
+
+.fantasma {
+  background: transparent;
+  color: var(--cor-primaria);
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: girar 700ms linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}

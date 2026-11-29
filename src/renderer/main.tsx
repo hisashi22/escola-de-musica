@@ -1,6 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import type { Resposta, UsuarioDTO } from '../shared/tipos';
+import './styles/global.css';
 
 /** Placeholder de fundação. As telas reais são da frente da Anna. */
 function App(): React.JSX.Element {

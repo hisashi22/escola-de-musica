@@ -1,0 +1,35 @@
+/** Visibilidade de ações na interface. Espelha docs/seguranca.md; a decisão final é do backend. */
+
+import type { Perfil } from '../../shared/tipos';
+
+export type AcaoUi =
+  | 'verDashboardCompleto'
+  | 'gerenciarAlunos'
+  | 'excluirAluno'
+  | 'gerenciarEstrutura'
+  | 'gerenciarAulas'
+  | 'gerenciarFinanceiro'
+  | 'excluirPagamento'
+  | 'gerenciarEmprestimos'
+  | 'processarLembretes'
+  | 'verLogLembretes'
+  | 'gerenciarUsuarios';
+
+const MATRIZ: Readonly<Record<AcaoUi, readonly Perfil[]>> = {
+  verDashboardCompleto: ['admin', 'recepcionista'],
+  gerenciarAlunos: ['admin', 'professor', 'recepcionista'],
+  excluirAluno: ['admin'],
+  gerenciarEstrutura: ['admin', 'recepcionista'],
+  gerenciarAulas: ['admin', 'professor', 'recepcionista'],
+  gerenciarFinanceiro: ['admin', 'recepcionista'],
+  excluirPagamento: ['admin'],
+  gerenciarEmprestimos: ['admin', 'recepcionista'],
+  processarLembretes: ['admin'],
+  verLogLembretes: ['admin', 'recepcionista'],
+  gerenciarUsuarios: ['admin']
+};
+
+/** Sem perfil (antes da hidratação da sessão) não mostramos nenhuma ação. */
+export function podeRealizar(perfil: Perfil | undefined, acao: AcaoUi): boolean {
+  return perfil ? MATRIZ[acao].includes(perfil) : false;
+}
