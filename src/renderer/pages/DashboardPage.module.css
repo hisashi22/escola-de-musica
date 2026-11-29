@@ -1,0 +1,42 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.2fr) minmax(140px, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--cor-borda);
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.item div {
+  display: flex;
+  flex-direction: column;
+}
+
+.item span {
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+}
+
+.aveiso {
+  margin: 0;
+  color: var(--cor-texto-suave);
+}

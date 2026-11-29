@@ -1,0 +1,143 @@
+.sidebar {
+  width: 220px;
+  min-width: 220px;
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px 12px;
+  background: #2f2a55;
+  color: #fff;
+}
+
+.grupo {
+  margin-bottom: 18px;
+}
+
+.grupoTitulo {
+  margin: 0 8px 6px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #c5bee8;
+}
+
+.item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #f2f0fa;
+  padding: 8px 10px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.item:hover {
+  background: rgb(255 255 255 / 10%);
+}
+
+.ativo {
+  background: rgb(255 255 255 / 18%);
+  font-weight: 700;
+}
+
+.topbar {
+  height: 60px;
+  flex: 0 0 60px;
+  background: var(--cor-superficie);
+  border-bottom: 1px solid var(--cor-borda);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+}
+
+.marca {
+  font-weight: 800;
+  color: var(--cor-primaria);
+}
+
+.direita {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.usuario {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.usuario span:last-child {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.usuario small {
+  color: var(--cor-texto-suave);
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+}
+
+.sair {
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: var(--cor-superficie);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.secao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.secao h1 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.secao p {
+  margin: 4px 0 0;
+  color: var(--cor-texto-suave);
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.busca {
+  width: 260px;
+  max-width: 100%;
+}
+
+.filtros,
+.acoes {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.acoes {
+  margin-left: auto;
+}

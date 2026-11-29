@@ -1,0 +1,62 @@
+.fundo {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(140deg, #f5f4f8 40%, #e8e5f2 100%);
+}
+
+.cartao {
+  width: 100%;
+  max-width: 420px;
+}
+
+.cartao > section {
+  gap: 14px;
+  padding: 28px;
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.nota {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--cor-primaria);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+
+.cabecalho h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.cabecalho p {
+  margin: 2px 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 13px;
+}
+
+.erroGeral {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: var(--raio);
+  background: #fdeeee;
+  color: var(--cor-perigo);
+  font-size: 13px;
+}
+
+.rodape {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cor-texto-suave);
+  text-align: center;
+}

@@ -1,0 +1,62 @@
+:root {
+  color-scheme: light;
+  --cor-fundo: #f5f4f8;
+  --cor-superficie: #ffffff;
+  --cor-texto: #1f2230;
+  --cor-texto-suave: #5c6172;
+  --cor-borda: #dcdbe4;
+  --cor-primaria: #4b3f8f;
+  --cor-primaria-escura: #362d6b;
+  --cor-sucesso: #1d6d4b;
+  --cor-aviso: #8a5a00;
+  --cor-perigo: #a32626;
+  --cor-info: #215a8a;
+  --raio: 8px;
+  --espaco: 16px;
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid #8b7bd1;
+  outline-offset: 2px;
+}
+
+[aria-hidden='true'] {
+  pointer-events: none;
+}
+
+.campoComAcao {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.campoComAcao > div:first-child {
+  flex: 1;
+}
+
