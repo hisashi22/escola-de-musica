@@ -46,6 +46,16 @@ export function formatoHora(hhmm: string): string {
   return /^\d{2}:\d{2}$/.test(hhmm) ? hhmm : '--:--';
 }
 
+/** Data local em `yyyy-mm-dd` (sem conversão UTC), usada para comparar aulas do dia. */
+export function isoLocal(offsetDias = 0): string {
+  const data = new Date();
+  data.setDate(data.getDate() + offsetDias);
+  const ano = String(data.getFullYear()).padStart(4, '0');
+  const mes = String(data.getMonth() + 1).padStart(2, '0');
+  const dia = String(data.getDate()).padStart(2, '0');
+  return `${ano}-${mes}-${dia}`;
+}
+
 export function somenteDigitos(valor: string): string {
   return valor.replace(/\D/g, '');
 }

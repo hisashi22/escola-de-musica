@@ -1,0 +1,33 @@
+.shell {
+  height: 100%;
+  display: flex;
+  overflow: hidden;
+}
+
+.principal {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagina {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.central {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  color: var(--cor-texto-suave);
+}
+
+@media (max-width: 900px) {
+  .pagina {
+    padding: 14px;
+  }
+}
