@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ErroDeDominio, responder } from '../src/main/erros';
-import { calcularPrecoBrlCents } from '../src/main/services/operacao';
+import { ServicoPrecificacao } from '../src/main/services/precificacao';
 import {
   codigoDe,
   criarAluno,
@@ -315,7 +315,7 @@ describe('regras de operação', () => {
       expect(recalculado.precoBrlCents).toBe(58_300);
       expect(recalculado.cotacaoFonte).toBe('manual');
       expect(recalculado.cotacaoData).toBe('2026-11-28');
-      expect(calcularPrecoBrlCents(10_000, 5_300_000, 0)).toBe(53_000);
+      expect(new ServicoPrecificacao().calcular(10_000, 5_300_000, 0)).toBe(53_000);
     } finally {
       fechar();
     }

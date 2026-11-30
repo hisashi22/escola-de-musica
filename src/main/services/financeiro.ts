@@ -184,6 +184,7 @@ export class ServicoPagamentos extends ServicoCrud<
   protected validarCriar(entrada: unknown): CriarPagamentoInput {
     const dados = criarPagamentoSchema.parse(entrada);
     this.validarMensalidade(dados.mensalidadeId);
+    this.validarValorPagamento(dados.mensalidadeId, dados.valorPagoCents);
     return dados;
   }
 
@@ -193,11 +194,15 @@ export class ServicoPagamentos extends ServicoCrud<
   }
 
   protected dadosAdicionaisAtualizar(
-    _id: number,
+    id: number,
     dados: AtualizarPagamentoInput
   ): Record<string, never> {
     if (dados.mensalidadeId !== undefined) {
       this.validarMensalidade(dados.mensalidadeId);
+    }
+    if (dados.valorPagoCents !== undefined) {
+      const mensalidadeId = dados.mensalidadeId ?? this.obter(id).mensalidadeId;
+      this.validarValorPagamento(mensalidadeId, dados.valorPagoCents, id);
     }
     return {};
   }
@@ -215,6 +220,26 @@ export class ServicoPagamentos extends ServicoCrud<
     const resultado = super.excluir(id);
     this.recalcular(anterior.mensalidadeId);
     return resultado;
+  }
+
+  private validarValorPagamento(
+    mensalidadeId: number,
+    valorPagoCents: number,
+    pagamentoId?: number
+  ): void {
+    const mensalidade = this.ctx.repositorios.mensalidades.obter(mensalidadeId);
+    if (!mensalidade) {
+      throw erroValidacao('Mensalidade inexistente.');
+    }
+
+    const pagoCents = this.ctx.repositorios.pagamentos.somarPorMensalidade(mensalidadeId);
+    const valorAnterior =
+      pagamentoId === undefined ? 0 : this.obter(pagamentoId).valorPagoCents;
+    const saldoCents = Math.max(0, mensalidade.valorCents - (pagoCents - valorAnterior));
+
+    if (valorPagoCents > saldoCents) {
+      throw erroValidacao('Valor excede o saldo em aberto da mensalidade.');
+    }
   }
 
   private validarMensalidade(mensalidadeId: number): void {
