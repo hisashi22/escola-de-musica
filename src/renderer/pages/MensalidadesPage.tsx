@@ -9,6 +9,7 @@ import { Badge, Button, Card, Input, Modal, Select, Skeleton, type Coluna } from
 import { CampoDinheiro } from '../features/CampoDinheiro';
 import { CrudPage, type CamposFormulario } from '../features/CrudPage';
 import { useLista } from '../hooks/useLista';
+import { useSessao } from '../hooks/useSessao';
 import type { ToastTipo } from '../hooks/useToasts';
 import { tomStatusMensalidade } from '../lib/badges';
 import { api } from '../lib/clienteApi';
@@ -152,6 +153,83 @@ export function AcaoSaldo({ mensalidade, notificar }: AcaoSaldoProps): React.JSX
   );
 }
 
+export interface AcaoCancelarProps {
+  mensalidade: MensalidadeDTO;
+  recarregar: () => Promise<void>;
+  notificar: (tipo: ToastTipo, mensagem: string) => void;
+}
+
+/** Usa o canal dedicado: cancelar nunca chama `excluir`. */
+export function AcaoCancelar({ mensalidade, recarregar, notificar }: AcaoCancelarProps): React.JSX.Element | null {
+  const { pode } = useSessao();
+  const [aberto, setAberto] = useState(false);
+  const [justificativa, setJustificativa] = useState('');
+  const [processando, setProcessando] = useState(false);
+
+  if (!pode('cancelarMensalidade') || mensalidade.status === 'cancelada') {
+    return null;
+  }
+
+  async function confirmar(): Promise<void> {
+    setProcessando(true);
+    const resposta = await api.mensalidade.cancelar({
+      id: mensalidade.id,
+      justificativa: justificativa.trim()
+    });
+    setProcessando(false);
+    if (!resposta.ok) {
+      notificar('erro', mensagemAmigavel(resposta.erro));
+      return;
+    }
+    setAberto(false);
+    setJustificativa('');
+    notificar('sucesso', 'Mensalidade cancelada.');
+    await recarregar();
+  }
+
+  return (
+    <>
+      <Button size="sm" variant="fantasma" onClick={() => setAberto(true)}>
+        Cancelar
+      </Button>
+      <Modal
+        aberto={aberto}
+        titulo="Cancelar mensalidade"
+        onFechar={() => setAberto(false)}
+        tamanho="sm"
+        rodape={
+          <>
+            <Button onClick={() => setAberto(false)} disabled={processando}>
+              Voltar
+            </Button>
+            <Button
+              variant="perigo"
+              loading={processando}
+              disabled={justificativa.trim().length < 3}
+              onClick={() => void confirmar()}
+            >
+              Confirmar cancelamento
+            </Button>
+          </>
+        }
+      >
+        <p>
+          O cancelamento é registrado com data, usuário e justificativa. Pagamentos já lançados não são apagados.
+        </p>
+        <Input
+          id={`cancelar-justificativa-${mensalidade.id}`}
+          label="Justificativa"
+          value={justificativa}
+          onChange={setJustificativa}
+          erro={justificativa.length > 0 && justificativa.trim().length < 3 ? 'Informe ao menos 3 caracteres.' : undefined}
+          ajuda="De 3 a 500 caracteres."
+          required
+        />
+      </Modal>
+    </>
+  );
+}
+
 export function MensalidadesPage(): React.JSX.Element {
   const alunos = useLista(carregarAlunos);
   const nomeAluno = new Map(alunos.itens.map((a) => [a.id, a.nome]));
@@ -176,26 +254,44 @@ export function MensalidadesPage(): React.JSX.Element {
       chave: 'status',
       titulo: 'Status',
       renderizar: (m) => <Badge texto={ROTULO_STATUS[m.status]} tom={tomStatusMensalidade(m.status)} />
+    },
+    {
+      chave: 'cancelamento',
+      titulo: 'Cancelamento',
+      renderizar: (m) =>
+        m.canceladaEm ? (
+          <span title={m.canceladaPorUsuarioId ? `Usuário #${m.canceladaPorUsuarioId}` : undefined}>
+            {formatoData(m.canceladaEm)} · {m.cancelamentoJustificativa ?? '—'}
+          </span>
+        ) : (
+          '—'
+        ),
+      ordenarPor: (m) => m.canceladaEm ?? ''
     }
   ];
 
   return (
     <CrudPage<MensalidadeDTO, CriarMensalidadeInput>
       titulo="Mensalidades"
-      subtitulo="Competência, valor e vencimento. A situação é oficial do backend; o saldo é consultado sob demanda."
+      subtitulo="Competência, valor e vencimento. Situação e cancelamento são oficiais do backend; o saldo é consultado sob demanda."
       rotuloItem={(m) => `${nomeAluno.get(m.alunoId) ?? 'aluno'} · ${m.competencia}`}
       api={api.mensalidade}
       colunas={colunas}
       chave={(m) => m.id}
-      pesquisavel={(m) => `${nomeAluno.get(m.alunoId) ?? ''} ${m.competencia} ${m.status}`}
+      pesquisavel={(m) =>
+        `${nomeAluno.get(m.alunoId) ?? ''} ${m.competencia} ${m.status} ${m.cancelamentoJustificativa ?? ''}`
+      }
       valoresParaCriar={vazio}
       valoresParaEditar={paraEdicao}
       renderizarFormulario={(campos) => <Formulario {...campos} alunos={opcoesDe(alunos.itens, (a) => a.nome)} />}
-      acoes={{ criar: 'gerenciarFinanceiro', excluir: 'excluirPagamento' }}
-      acoesAdicionais={(mensalidade, _recarregar, notificar) => <AcaoSaldo mensalidade={mensalidade} notificar={notificar} />}
-      rotuloExcluir="Cancelar"
-      mensagemExcluir={(m) => `Cancelar a mensalidade de ${m.competencia}? O cancelamento é registrado pelo backend.`}
-      placeholderBusca="Buscar por aluno, competência ou status…"
+      acoes={{ criar: 'gerenciarFinanceiro' }}
+      acoesAdicionais={(mensalidade, recarregar, notificar) => (
+        <>
+          <AcaoSaldo mensalidade={mensalidade} notificar={notificar} />
+          <AcaoCancelar mensalidade={mensalidade} recarregar={recarregar} notificar={notificar} />
+        </>
+      )}
+      placeholderBusca="Buscar por aluno, competência, status ou justificativa…"
     />
   );
 }

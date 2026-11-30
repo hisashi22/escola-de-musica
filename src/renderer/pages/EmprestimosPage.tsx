@@ -148,6 +148,25 @@ export function EmprestimosPage(): React.JSX.Element {
     },
     { chave: 'saida', titulo: 'Saída', renderizar: (e) => formatoData(e.dataSaida), ordenarPor: (e) => e.dataSaida },
     {
+      chave: 'previsao',
+      titulo: 'Previsão',
+      renderizar: (e) => (e.previsaoDevolucao ? formatoData(e.previsaoDevolucao) : '—'),
+      ordenarPor: (e) => e.previsaoDevolucao ?? ''
+    },
+    {
+      chave: 'prazo',
+      titulo: 'Prazo',
+      renderizar: (e) =>
+        e.atrasado ? (
+          <Badge texto="Em atraso" tom="perigo" />
+        ) : e.dataDevolucao ? (
+          <Badge texto="Devolvido" tom="neutro" />
+        ) : (
+          <Badge texto="No prazo" tom="sucesso" />
+        ),
+      ordenarPor: (e) => (e.atrasado ? 'atrasado' : e.dataDevolucao ? 'devolvido' : 'no-prazo')
+    },
+    {
       chave: 'devolucao',
       titulo: 'Devolução',
       renderizar: (e) =>
@@ -162,7 +181,7 @@ export function EmprestimosPage(): React.JSX.Element {
   return (
     <CrudPage<EmprestimoDTO, CriarEmprestimoInput>
       titulo="Empréstimos"
-      subtitulo="Saídas e devoluções do patrimônio. A disponibilidade é atualizada pelo serviço."
+      subtitulo="Saídas e devoluções do patrimônio. A previsão é de 7 dias e o atraso é calculado pelo serviço."
       rotuloItem={(e) => nomeInstrumento.get(e.instrumentoId) ?? `empréstimo #${e.id}`}
       api={api.emprestimo}
       colunas={colunas}
