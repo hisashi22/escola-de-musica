@@ -108,6 +108,7 @@ Implementação: `PermissoesService.exigir(usuario, acao, recurso)` chamado nos 
 - Bot do Telegram não pode iniciar conversa: o aluno precisa ter iniciado o chat com o bot. A escola deve explicar isso no ato do opt-in; o `chat_id` é tratado como dado pessoal.
 - **Tradução:** o texto digitado é enviado ao MyMemory. A UI avisa que o texto sai da aplicação e deve evitar dados sensíveis. Nenhum dado de aluno é enviado automaticamente para tradução.
 - **Retenção:** dados cadastrais enquanto a conta estiver ativa; registros financeiros por 5 anos após a última movimentação (prazo contábil comum no Brasil); `lembretes_log` por 2 anos. Após o prazo, exclusão/anonymização (nome substituído, contatos e endereço limpos) mantendo apenas totalizadores financeiros sem identificação.
+- **Job:** `ServicoRetencao` roda na inicialização e diariamente no processo main, sem canal IPC. Usa `subtrairAnos` do relógio injetável; só anonimiza alunos `ativo = 0` com última movimentação (mensalidade, pagamento, estorno ou cadastro) anterior ao corte de 5 anos e exclui logs anteriores ao corte de 2 anos. A operação é transacional e idempotente. Datas exatamente no corte são mantidas.
 - **Logs:** tokens, `senha`, `senha_hash`, `chat_id`, `telegram_chat_id` e e-mails são mascarados por um replacer central em `seguranca/logger.ts`. Mensagens de erro para o renderer nunca trazem conteúdo de mensagem enviada.
 
 ---
