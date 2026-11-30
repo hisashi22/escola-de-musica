@@ -152,4 +152,10 @@ export class RepositorioLembretesLog extends RepositorioBase<LembreteDTO> {
     ) as { id: number };
     return linha.id;
   }
+
+  /** Remove apenas logs de lembretes anteriores ao corte; totalizadores não usam esta tabela. */
+  excluirAte(corte: string): number {
+    const sql = `DELETE FROM ${this.tabela} WHERE substr(criado_em, 1, 10) < ?`;
+    return this.preparar(sql).run(corte).changes;
+  }
 }

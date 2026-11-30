@@ -42,7 +42,7 @@ function inicializar(): void {
     maxTentativasLembrete: ambiente.LEMBRETE_MAX_TENTATIVAS,
     dryRunLembrete: ambiente.LEMBRETE_DRY_RUN
   });
-  logger.info('Services instanciados', { quantidade: 15 });
+  logger.info('Services instanciados', { quantidade: 16 });
 
   const sessoes = new GerenciadorSessoes({
     autenticacao: servicos.autenticacao,
@@ -51,6 +51,20 @@ function inicializar(): void {
   logger.info('Sessão e RBAC prontos', { limiteTentativas: 5, janelaMinutos: 15 });
 
   registrarHandlers(servicos, sessoes);
+
+  const executarRetencao = (): void => {
+    try {
+      const resumo = servicos.retencao.executar();
+      if (resumo.alunosAnonimizados > 0 || resumo.lembretesExcluidos > 0) {
+        logger.info('Job de retenção executado', { ...resumo });
+      }
+    } catch (erro: unknown) {
+      logger.error('Falha no job de retenção', erro);
+    }
+  };
+  executarRetencao();
+  const intervaloRetencao = setInterval(executarRetencao, 24 * 60 * 60 * 1000);
+  logger.info('Job de retenção ativo', { periodicidade: 'diária' });
 
   const intervalo = setInterval(() => {
     servicos.lembretes
@@ -91,8 +105,9 @@ function inicializar(): void {
 
   app.on('before-quit', () => {
     clearInterval(intervalo);
+    clearInterval(intervaloRetencao);
     fecharBanco(banco);
-    logger.info('Agendador parado e banco SQLite fechado');
+    logger.info('Agendadores parados e banco SQLite fechado');
   });
 }
 

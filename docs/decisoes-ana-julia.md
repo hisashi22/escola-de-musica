@@ -35,7 +35,7 @@ Não repito aqui decisões já fechadas pelo Hisashi ou pela Anna; quando elas s
 | D-AJ13 | Idiomas da tradução | `pt`, `en`, `es`; pares com origem diferente do destino | default do Hisashi | ampliar idiomas ajusta enum do zod | Adotado em 30/11/2026 |
 | D-AJ14 | Limite da tradução | 450 caracteres por chamada, **sem divisão automática**; aviso obrigatório | comportamento atual do código | dividir frases muda adaptador e pode distorcer termos | Adotado em 30/11/2026 |
 | D-AJ15 | Perfis/permissões | `admin`, `professor`, `recepcionista`, matriz em `docs/seguranca.md` | default do Hisashi | novo perfil exige revisar matriz e testes RBAC | Adotado em 30/11/2026 |
-| D-AJ16 | Retenção de dados | ativo + 5 anos após última movimentação financeira; log de lembretes 2 anos | default do Hisashi, sem job de expurgo ainda | prazo menor/maior muda política e job futuro | Adotado em 30/11/2026 |
+| D-AJ16 | Retenção de dados | ativo + 5 anos após última movimentação financeira; log de lembretes 2 anos | default do Hisashi; job implementado em 30/11/2026 | prazo menor/maior muda política e as constantes do job | Adotado em 30/11/2026 |
 
 ## 4. Operacionais / entrega
 
@@ -69,4 +69,15 @@ Em 30/11/2026, comentário `7281631284` da issue #8, o Hisashi aprovou por escri
 | D-AJ21 | `pagamento:estornar` com valor máximo = pago − estornos anteriores, justificativa obrigatória e vínculo com o pagamento original | somente `admin` |
 | D-AJ22 | `previsaoDevolucao` e `atrasado` como campos calculados no DTO, sem coluna nova | — |
 
-Ele também autorizou alterações nos contratos compartilhados, IPC, preload e migrations. A implementação ficou no branch `feat/financeiro-integracoes-ana-julia-2`, com migration `003_cancelamento_estorno`, novas ações `cancelar`/`estornar` no RBAC e testes com mocks. A tela da Anna não foi alterada.
+Ele também autorizou alterações nos contratos compartilhados, IPC, preload e migrations. A implementação ficou no branch `feat/financeiro-integracoes-ana-julia-2`, com migration `003_cancelamento_estorno`, novas ações `cancelar`/`estornar` no RBAC e testes com mocks. A tela da Anna não foi alterada. PR #9 integrado na `main` em 30/11/2026 (commit `4d0738c`), por decisão da Ana Júlia, sem revisão prévia do Hisashi.
+
+---
+
+## 8. Job de retenção (D-AJ16)
+
+Implementado em 30/11/2026 no branch `feat/retencao-lgpd-ana-julia` como `ServicoRetencao` (`src/main/services/retencao.ts`), executado na inicialização e uma vez por dia no processo main. Não há canal IPC, novo schema compartilhado, preload ou migration.
+
+- corte financeiro: `hoje − 5 anos`; alunos inativos cuja última movimentação (mensalidade, pagamento, estorno ou cadastro) é **anterior** ao corte têm nome/contatos/endereço substituídos e opt-in revogado; mensalidades, pagamentos e estornos permanecem como totalizadores sem identificação;
+- corte de lembretes: `hoje − 2 anos`; linhas de `lembretes_log` anteriores ao corte são excluídas;
+- a execução é transacional e idempotente; datas no limite exato não são removidas;
+- testes em banco em memória, sem APIs externas.
