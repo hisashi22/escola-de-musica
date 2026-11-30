@@ -81,3 +81,14 @@ Implementado em 30/11/2026 no branch `feat/retencao-lgpd-ana-julia` como `Servic
 - corte de lembretes: `hoje − 2 anos`; linhas de `lembretes_log` anteriores ao corte são excluídas;
 - a execução é transacional e idempotente; datas no limite exato não são removidas;
 - testes em banco em memória, sem APIs externas.
+
+---
+
+## 9. Interface consumindo os contratos
+
+Em 30/11/2026, com autorização da Ana Júlia para alterar a UI:
+
+- `MensalidadesPage` trocou o botão genérico "Cancelar" (que chamava exclusão) pelo canal `mensalidade:cancelar`, com justificativa obrigatória, e passou a exibir data, justificativa e usuário da auditoria devolvidos no DTO;
+- `PagamentosPage` ganhou ação de `pagamento:estornar` com valor, justificativa e método, preservando o pagamento original; o backend valida o limite;
+- `EmprestimosPage` exibe `previsaoDevolucao` e `atrasado` vindos do service, sem calcular prazo na tela;
+- `permissoesUi` espelha as ações aprovadas: `admin` + `recepcionista` cancelam, somente `admin` estorna.
