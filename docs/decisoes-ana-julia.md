@@ -37,13 +37,13 @@ Não repito aqui decisões já fechadas pelo Hisashi ou pela Anna; quando elas s
 | D-AJ15 | Perfis/permissões | `admin`, `professor`, `recepcionista`, matriz em `docs/seguranca.md` | default do Hisashi | novo perfil exige revisar matriz e testes RBAC | Adotado em 30/11/2026 |
 | D-AJ16 | Retenção de dados | ativo + 5 anos após última movimentação financeira; log de lembretes 2 anos | default do Hisashi, sem job de expurgo ainda | prazo menor/maior muda política e job futuro | Adotado em 30/11/2026 |
 
-## 4. Operacionais / bloqueantes para commit
+## 4. Operacionais / entrega
 
-| ID | Ponto | Situação atual | Needed |
+| ID | Ponto | Situação atual | Resultado |
 | --- | --- | --- | --- |
-| D-AJ17 | Identidade de autor dos commits | Definida pela Ana Júlia | `user.name = AnaaCarrilho`, `user.email = cl205076@g.unicamp.br` |
-| D-AJ18 | Repositório git | `git` ainda não está no PATH e não há `.git` neste diretório | Ana Júlia autorizou execução quando o git estiver disponível: clone + branch `feat/financeiro-integracoes-ana-julia` |
-| D-AJ19 | Colaborador `willcotil` | Não executado | Ana Júlia autorizou; **executar somente se houver credenciais disponíveis** |
+| D-AJ17 | Identidade de autor dos commits | Definida pela Ana Júlia | `user.name = AnaaCarrilho`, `user.email = cl205076@g.unicamp.br` (configurada localmente no clone) |
+| D-AJ18 | Repositório git | Git 2.56.1 instalado em `C:\Program Files\Git\cmd\git.exe` e credenciais disponíveis | clone em `escola-de-musica-git`, branch `feat/financeiro-integracoes-ana-julia`, 5 commits, push feito, PR #7 aberto para `main` |
+| D-AJ19 | Colaborador `willcotil` | Já era colaborador do repositório com permissão `write` em 30/11/2026 | não foi preciso adicionar; a conta autenticada (`AnaaCarrilho`) tem permissão `write`, não `admin` |
 
 ---
 
@@ -55,4 +55,4 @@ O cálculo de preço em BRL foi encapsulado em `ServicoPrecificacao` (`src/main/
 
 ## 6. Resultado da confirmação
 
-A Ana Júlia respondeu **"pode seguir"** em 30/11/2026. Todos os itens D-AJ1 a D-AJ16 estão adotados conforme o default/sugestão da tabela. D-AJ17 está resolvido com a identidade informada. D-AJ18 continua pendente apenas porque o git não está disponível neste terminal; a execução está autorizada. D-AJ19 está autorizado, mas depende de credenciais.
+A Ana Júlia respondeu **"pode seguir"** em 30/11/2026. Todos os itens D-AJ1 a D-AJ16 estão adotados conforme o default/sugestão da tabela. D-AJ17, D-AJ18 e D-AJ19 estão resolvidos: identidade configurada, branch publicada com PR #7 e `willcotil` já presente como colaborador com permissão `write`.
