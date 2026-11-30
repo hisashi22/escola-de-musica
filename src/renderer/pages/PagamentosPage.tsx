@@ -1,9 +1,13 @@
+import { useState } from 'react';
 import type { CriarPagamentoInput, MetodoPagamento, PagamentoDTO } from '../../shared/tipos';
-import { Input, Select, type Coluna } from '../components';
+import { Button, Input, Modal, Select, type Coluna } from '../components';
 import { CampoDinheiro } from '../features/CampoDinheiro';
 import { CrudPage, type CamposFormulario } from '../features/CrudPage';
 import { useLista } from '../hooks/useLista';
+import { useSessao } from '../hooks/useSessao';
+import type { ToastTipo } from '../hooks/useToasts';
 import { api } from '../lib/clienteApi';
+import { mensagemAmigavel } from '../lib/erros';
 import { formatoData, formatoMoeda, isoLocal } from '../lib/formato';
 import { opcoesDe } from '../lib/opcoes';
 
@@ -101,6 +105,101 @@ function Formulario({ valores, alterar, erros, mensalidades }: FormularioProps):
   );
 }
 
+export interface AcaoEstornoProps {
+  pagamento: PagamentoDTO;
+  recarregar: () => Promise<void>;
+  notificar: (tipo: ToastTipo, mensagem: string) => void;
+}
+
+/** Estorno dedicado: o pagamento original permanece e o backend valida o limite. */
+export function AcaoEstorno({ pagamento, recarregar, notificar }: AcaoEstornoProps): React.JSX.Element | null {
+  const { pode } = useSessao();
+  const [aberto, setAberto] = useState(false);
+  const [valorCents, setValorCents] = useState(pagamento.valorPagoCents);
+  const [justificativa, setJustificativa] = useState('');
+  const [metodo, setMetodo] = useState<MetodoPagamento>(pagamento.metodo);
+  const [processando, setProcessando] = useState(false);
+
+  if (!pode('estornarPagamento')) {
+    return null;
+  }
+
+  async function confirmar(): Promise<void> {
+    setProcessando(true);
+    const resposta = await api.pagamento.estornar({
+      pagamentoId: pagamento.id,
+      valorCents,
+      justificativa: justificativa.trim(),
+      metodo
+    });
+    setProcessando(false);
+    if (!resposta.ok) {
+      notificar('erro', mensagemAmigavel(resposta.erro));
+      return;
+    }
+    setAberto(false);
+    setJustificativa('');
+    notificar('sucesso', `Estorno de ${formatoMoeda(resposta.dados.valorCents)} registrado.`);
+    await recarregar();
+  }
+
+  return (
+    <>
+      <Button size="sm" variant="fantasma" onClick={() => setAberto(true)}>
+        Estornar
+      </Button>
+      <Modal
+        aberto={aberto}
+        titulo="Estornar pagamento"
+        onFechar={() => setAberto(false)}
+        tamanho="sm"
+        rodape={
+          <>
+            <Button onClick={() => setAberto(false)} disabled={processando}>
+              Voltar
+            </Button>
+            <Button
+              variant="perigo"
+              loading={processando}
+              disabled={valorCents <= 0 || justificativa.trim().length < 3}
+              onClick={() => void confirmar()}
+            >
+              Confirmar estorno
+            </Button>
+          </>
+        }
+      >
+        <p>
+          Valor pago original: {formatoMoeda(pagamento.valorPagoCents)}. O limite considera estornos anteriores e é validado pelo backend.
+        </p>
+        <CampoDinheiro
+          id={`estorno-valor-${pagamento.id}`}
+          label="Valor do estorno"
+          valorCents={valorCents}
+          onChangeCents={(cents) => setValorCents(cents ?? 0)}
+          required
+        />
+        <Input
+          id={`estorno-justificativa-${pagamento.id}`}
+          label="Justificativa"
+          value={justificativa}
+          onChange={setJustificativa}
+          erro={justificativa.length > 0 && justificativa.trim().length < 3 ? 'Informe ao menos 3 caracteres.' : undefined}
+          ajuda="De 3 a 500 caracteres."
+          required
+        />
+        <Select
+          id={`estorno-metodo-${pagamento.id}`}
+          label="Método da devolução"
+          value={metodo}
+          onChange={(v) => setMetodo(v as MetodoPagamento)}
+          opcoes={METODOS}
+        />
+      </Modal>
+    </>
+  );
+}
+
 export function PagamentosPage(): React.JSX.Element {
   const mensalidades = useLista(carregarMensalidades);
   const alunos = useLista(carregarAlunos);
@@ -131,7 +230,7 @@ export function PagamentosPage(): React.JSX.Element {
   return (
     <CrudPage<PagamentoDTO, CriarPagamentoInput>
       titulo="Pagamentos"
-      subtitulo="Baixas de mensalidade. O saldo é recalculado pelo backend após cada registro."
+      subtitulo="Baixas de mensalidade. O saldo é recalculado pelo backend; estornos são registrados sem apagar o pagamento."
       rotuloItem={(p) => `pagamento de ${formatoMoeda(p.valorPagoCents)}`}
       api={api.pagamento}
       colunas={colunas}
@@ -150,6 +249,9 @@ export function PagamentosPage(): React.JSX.Element {
         />
       )}
       acoes={{ criar: 'gerenciarFinanceiro', excluir: 'excluirPagamento' }}
+      acoesAdicionais={(pagamento, recarregar, notificar) => (
+        <AcaoEstorno pagamento={pagamento} recarregar={recarregar} notificar={notificar} />
+      )}
       rotuloExcluir="Excluir"
       mensagemExcluir={(p) =>
         `Excluir o pagamento de ${formatoMoeda(p.valorPagoCents)} de ${formatoData(p.dataPagamento)}? O saldo da mensalidade será recalculado.`

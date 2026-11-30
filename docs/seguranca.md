@@ -60,6 +60,8 @@ webPreferences: {
 | Excluir estrutural (professor, turma, instrumento, produto, usuário) | ✓ | ✗ | ✗ |
 | Matrículas e aulas | ✓ | ✓ nas próprias turmas; altera status de aula | ✓; não exclui turma |
 | Mensalidades, pagamentos, atrasos | ✓ | ✗ | ✓ (sem apagar estrutura) |
+| Cancelar mensalidade | ✓ | ✗ | ✓ (com justificativa) |
+| Estornar pagamento | ✓ | ✗ | ✗ |
 | Empréstimos/devoluções | ✓ | leitura dos próprios alunos | ✓ |
 | Usuários e permissões | ✓ | ✗ | ✗ |
 | Usar CEP/tradução/cotação | ✓ | ✓ | ✓ |

@@ -15,6 +15,15 @@ describe('visibilidade de ações na interface', () => {
     expect(podeRealizar('recepcionista', 'excluirPagamento')).toBe(false);
   });
 
+  it('cancelamento e estorno seguem os perfis aprovados', () => {
+    expect(podeRealizar('admin', 'cancelarMensalidade')).toBe(true);
+    expect(podeRealizar('recepcionista', 'cancelarMensalidade')).toBe(true);
+    expect(podeRealizar('professor', 'cancelarMensalidade')).toBe(false);
+    expect(podeRealizar('admin', 'estornarPagamento')).toBe(true);
+    expect(podeRealizar('recepcionista', 'estornarPagamento')).toBe(false);
+    expect(podeRealizar(undefined, 'estornarPagamento')).toBe(false);
+  });
+
   it('sem sessão hidratada não mostra nenhuma ação', () => {
     expect(podeRealizar(undefined, 'gerenciarAlunos')).toBe(false);
     expect(podeRealizar(undefined, 'processarLembretes')).toBe(false);
