@@ -26,6 +26,7 @@ import type {
 import { erroConflito, erroValidacao } from '../erros';
 import type { ServicoCotacao } from '../integracoes/contratos';
 import type { ContextoServicos } from './contexto';
+import { ServicoPrecificacao } from './precificacao';
 import { ServicoCrud } from './ServicoCrud';
 
 export class ServicoEmprestimos extends ServicoCrud<
@@ -122,17 +123,6 @@ export class ServicoEmprestimos extends ServicoCrud<
   }
 }
 
-/** Arredondamento em um único ponto: centavos = USD cents × micros × margem. */
-export function calcularPrecoBrlCents(
-  precoUsdCents: number,
-  cotacaoMicros: number,
-  margemBps: number
-): number {
-  return Math.round(
-    (precoUsdCents * cotacaoMicros * (10_000 + margemBps)) / (1_000_000 * 10_000)
-  );
-}
-
 export class ServicoProdutos extends ServicoCrud<
   ProdutoDTO,
   CriarProdutoInput,
@@ -148,6 +138,8 @@ export class ServicoProdutos extends ServicoCrud<
     margemBps: 'margem_bps',
     estoque: 'estoque'
   } as const;
+
+  private readonly precificacao = new ServicoPrecificacao();
 
   constructor(private readonly ctx: ContextoServicos) {
     super();
@@ -228,7 +220,7 @@ export class ServicoProdutos extends ServicoCrud<
       cotacao_fonte: fonte,
       cotacao_data: dataCotacao,
       ...(justificativa === undefined ? {} : { justificativa_ajuste: justificativa }),
-      preco_brl_cents: calcularPrecoBrlCents(
+      preco_brl_cents: this.precificacao.calcular(
         produto.precoUsdCents,
         cotacaoMicros,
         produto.margemBps
