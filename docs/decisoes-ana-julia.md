@@ -1,0 +1,58 @@
+# Decisões da frente Ana Júlia — adotadas
+
+**Status:** a Ana Júlia confirmou **"pode seguir"** em 30/11/2026. Os defaults/sugestões abaixo estão adotados. Os itens operacionais D-AJ18 e D-AJ19 permanecem pendentes de execução.
+
+Não repito aqui decisões já fechadas pelo Hisashi ou pela Anna; quando elas servem de default, cito a origem. Os documentos técnicos de referência são `docs/decisoes.md`, `docs/decisoes-abertas.md`, `docs/interface/decisoes.md` e `docs/seguranca.md`.
+
+---
+
+## 1. Financeiro
+
+| ID | Decisão | Sugestão / default | Origem | Impacto se mudar | Status |
+| --- | --- | --- | --- | --- | --- |
+| D-AJ1 | Regra de atraso | vencida (**hoje não conta**) e saldo > 0; sem tolerância de dias | default do Hisashi (decisão 29) | tolerância exigiria config e campo extra | Adotado em 30/11/2026 |
+| D-AJ2 | Pagamento acima do saldo | **rejeitar** com `VALIDATION_ERROR` (hoje é aceito e vira crédito invisível) | sugestão desta frente | aceitar exige regra de crédito explícita | Adotado em 30/11/2026 |
+| D-AJ3 | Estorno/correção | criar operação dedicada com justificativa; nunca apagar pagamento original | sugestão; complementa decisão 51 | permitir valor negativo muda schema e auditoria | Adotado em 30/11/2026 |
+| D-AJ4 | Cancelamento de mensalidade | canal `mensalidade:cancelar`; cancelada é terminal; pagamentos não são apagados | sugestão; ver N-AJ1 | alternativa é aceitar `status` no `atualizar`, com validação de transição | Adotado em 30/11/2026 |
+| D-AJ5 | Reposição/cancelamento de aula | **sem efeito financeiro automático**; crédito só via estorno justificado | sugestão desta frente | estorno automático exigiria regra de valor e auditoria nova | Adotado em 30/11/2026 |
+| D-AJ9 | Rótulo "parcial" | rótulo visual derivado de `pagoCents > 0 && saldoCents > 0`, sem novo enum | sugestão da Anna (N4) | novo enum muda contrato e telas | Adotado em 30/11/2026 |
+
+## 2. Empréstimos
+
+| ID | Decisão | Sugestão / default | Origem | Impacto se mudar | Status |
+| --- | --- | --- | --- | --- | --- |
+| D-AJ6 | Prazo padrão | **7 dias corridos** a partir da saída, calculado, sem coluna nova | sugestão desta frente | outro prazo é só mudar a regra; exibir na tela pede campo no DTO | Adotado em 30/11/2026 |
+| D-AJ7 | Atraso na devolução | sinalizar, **sem multa e sem bloqueio automático**; instrumento segue indisponível até a volta | sugestão desta frente | multa/bloqueio exigem regra legal e novo campo | Adotado em 30/11/2026 |
+| D-AJ8 | Excluir empréstimo aberto | exigir devolução antes de excluir (hoje o service libera o bem e apaga) | sugestão desta frente | manter atual facilita correção, mas perde rastro do responsável | Adotado em 30/11/2026 |
+
+## 3. Produtos e integrações
+
+| ID | Decisão | Sugestão / default | Origem | Impacto se mudar | Status |
+| --- | --- | --- | --- | --- | --- |
+| D-AJ10 | Margem padrão de revenda | `0 bps`, informada por produto | default do Hisashi (item 3 de `docs/decisoes-abertas.md`) | margem fixa viraria config `MARGEM_PADRAO_BPS` | Adotado em 30/11/2026 |
+| D-AJ11 | Cotação manual | permitida, com justificativa de 3 a 500 caracteres e fonte `manual` | default do Hisashi (decisão 11) | proibir exigiria outra política de precificação | Adotado em 30/11/2026 |
+| D-AJ12 | Provedor de mensagens | Telegram Bot, com `dry-run` em desenvolvimento | default do Hisashi (decisão 14) | trocar por Twilio muda só adaptador, custo e consentimento | Adotado em 30/11/2026 |
+| D-AJ13 | Idiomas da tradução | `pt`, `en`, `es`; pares com origem diferente do destino | default do Hisashi | ampliar idiomas ajusta enum do zod | Adotado em 30/11/2026 |
+| D-AJ14 | Limite da tradução | 450 caracteres por chamada, **sem divisão automática**; aviso obrigatório | comportamento atual do código | dividir frases muda adaptador e pode distorcer termos | Adotado em 30/11/2026 |
+| D-AJ15 | Perfis/permissões | `admin`, `professor`, `recepcionista`, matriz em `docs/seguranca.md` | default do Hisashi | novo perfil exige revisar matriz e testes RBAC | Adotado em 30/11/2026 |
+| D-AJ16 | Retenção de dados | ativo + 5 anos após última movimentação financeira; log de lembretes 2 anos | default do Hisashi, sem job de expurgo ainda | prazo menor/maior muda política e job futuro | Adotado em 30/11/2026 |
+
+## 4. Operacionais / bloqueantes para commit
+
+| ID | Ponto | Situação atual | Needed |
+| --- | --- | --- | --- |
+| D-AJ17 | Identidade de autor dos commits | Definida pela Ana Júlia | `user.name = AnaaCarrilho`, `user.email = cl205076@g.unicamp.br` |
+| D-AJ18 | Repositório git | `git` ainda não está no PATH e não há `.git` neste diretório | Ana Júlia autorizou execução quando o git estiver disponível: clone + branch `feat/financeiro-integracoes-ana-julia` |
+| D-AJ19 | Colaborador `willcotil` | Não executado | Ana Júlia autorizou; **executar somente se houver credenciais disponíveis** |
+
+---
+
+## 5. Item de implementação obrigatório (não é decisão)
+
+O cálculo de preço em BRL foi encapsulado em `ServicoPrecificacao` (`src/main/services/precificacao.ts`). A função solta `calcularPrecoBrlCents` foi removida e os testes passaram a usar a classe. A fórmula e o arredondamento não mudaram.
+
+---
+
+## 6. Resultado da confirmação
+
+A Ana Júlia respondeu **"pode seguir"** em 30/11/2026. Todos os itens D-AJ1 a D-AJ16 estão adotados conforme o default/sugestão da tabela. D-AJ17 está resolvido com a identidade informada. D-AJ18 continua pendente apenas porque o git não está disponível neste terminal; a execução está autorizada. D-AJ19 está autorizado, mas depende de credenciais.
