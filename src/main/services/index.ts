@@ -15,6 +15,7 @@ import { ServicoMensalidades, ServicoPagamentos } from './financeiro';
 import { ServicoIntegracoes } from './integracoes';
 import { ServicoLembretes } from './lembretes';
 import { ServicoEmprestimos, ServicoProdutos, ServicoUsuarios } from './operacao';
+import { ServicoRetencao } from './retencao';
 
 /** Contêiner único: main injeta os services nos handlers; testes injetam banco em memória. */
 export class Servicos {
@@ -35,6 +36,7 @@ export class Servicos {
   readonly integracoes: ServicoIntegracoes;
   readonly adaptadores: Integracoes;
   readonly lembretes: ServicoLembretes;
+  readonly retencao: ServicoRetencao;
 
   constructor(
     banco: Conexao,
@@ -59,5 +61,6 @@ export class Servicos {
     this.integracoes = new ServicoIntegracoes(ctx.integracoes);
     this.adaptadores = ctx.integracoes;
     this.lembretes = new ServicoLembretes(ctx, this.alunos);
+    this.retencao = new ServicoRetencao(ctx);
   }
 }

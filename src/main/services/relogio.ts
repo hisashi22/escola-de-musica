@@ -18,6 +18,24 @@ export function somarDias(data: string, dias: number): string {
   return new Date(milissegundos + dias * 86_400_000).toISOString().slice(0, 10);
 }
 
+/** Subtrai anos de uma data ISO; 29/02 vira 28/02 em ano não bissexto. */
+export function subtrairAnos(data: string, anos: number): string {
+  const [anoTexto, mesTexto, diaTexto] = data.split('-');
+  if (!anoTexto || !mesTexto || !diaTexto) {
+    return data;
+  }
+  const ano = Number(anoTexto);
+  const mes = Number(mesTexto);
+  const dia = Number(diaTexto);
+  if (![ano, mes, dia].every(Number.isFinite)) {
+    return data;
+  }
+  const anoAlvo = ano - anos;
+  const ultimoDia = new Date(Date.UTC(anoAlvo, mes, 0)).getUTCDate();
+  const diaAlvo = Math.min(dia, ultimoDia);
+  return `${anoAlvo}-${String(mes).padStart(2, '0')}-${String(diaAlvo).padStart(2, '0')}`;
+}
+
 export function diasEntre(inicio: string, fim: string): number {
   const msPorDia = 86_400_000;
   const inicioMs = Date.parse(`${inicio}T00:00:00Z`);
