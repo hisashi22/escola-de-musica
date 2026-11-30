@@ -129,6 +129,8 @@ export interface MensalidadeDTO {
   vencimento: string;
   status: StatusMensalidade;
   canceladaEm?: string;
+  canceladaPorUsuarioId?: number;
+  cancelamentoJustificativa?: string;
   criadoEm: string;
   atualizadoEm: string;
 }
@@ -143,6 +145,17 @@ export interface PagamentoDTO {
   criadoEm: string;
 }
 
+export interface EstornoDTO {
+  id: number;
+  pagamentoId: number;
+  valorCents: number;
+  dataEstorno: string;
+  usuarioId: number;
+  justificativa: string;
+  metodo?: MetodoPagamento;
+  criadoEm: string;
+}
+
 export interface EmprestimoDTO {
   id: number;
   instrumentoId: number;
@@ -151,6 +164,9 @@ export interface EmprestimoDTO {
   dataSaida: string;
   dataDevolucao?: string;
   observacao?: string;
+  /** Campos calculados no service; não existem como coluna no banco. */
+  previsaoDevolucao?: string;
+  atrasado?: boolean;
   criadoEm: string;
 }
 
@@ -271,14 +287,21 @@ export type AtualizarAulaInput = Partial<CriarAulaInput>;
 
 export type CriarMensalidadeInput = Omit<
   MensalidadeDTO,
-  Auditoria | 'status' | 'canceladaEm'
+  | Auditoria
+  | 'status'
+  | 'canceladaEm'
+  | 'canceladaPorUsuarioId'
+  | 'cancelamentoJustificativa'
 >;
 export type AtualizarMensalidadeInput = Partial<CriarMensalidadeInput>;
 
 export type CriarPagamentoInput = Omit<PagamentoDTO, Auditoria>;
 export type AtualizarPagamentoInput = Partial<CriarPagamentoInput>;
 
-export type CriarEmprestimoInput = Omit<EmprestimoDTO, Auditoria | 'dataDevolucao'>;
+export type CriarEmprestimoInput = Omit<
+  EmprestimoDTO,
+  Auditoria | 'dataDevolucao' | 'previsaoDevolucao' | 'atrasado'
+>;
 export type AtualizarEmprestimoInput = Partial<CriarEmprestimoInput>;
 
 export type CriarProdutoInput = Omit<
@@ -320,6 +343,18 @@ export interface RecalcularPrecoInput {
   justificativa?: string;
 }
 
+export interface CancelarMensalidadeInput {
+  id: number;
+  justificativa: string;
+}
+
+export interface EstornarPagamentoInput {
+  pagamentoId: number;
+  valorCents: number;
+  justificativa: string;
+  metodo?: MetodoPagamento;
+}
+
 export interface CrudApi<Leitura, Criar, Atualizar> {
   listar(filtro?: Partial<Leitura>): Promise<Resposta<Leitura[]>>;
   obter(id: number): Promise<Resposta<Leitura>>;
@@ -357,8 +392,11 @@ export interface ApiRenderer {
   > & {
     calcularSaldo(input: { mensalidadeId: number }): Promise<Resposta<SaldoMensalidadeDTO>>;
     listarAtrasadas(input: { ate?: string }): Promise<Resposta<ListaAtrasadosDTO[]>>;
+    cancelar(input: CancelarMensalidadeInput): Promise<Resposta<MensalidadeDTO>>;
   };
-  readonly pagamento: CrudApi<PagamentoDTO, CriarPagamentoInput, AtualizarPagamentoInput>;
+  readonly pagamento: CrudApi<PagamentoDTO, CriarPagamentoInput, AtualizarPagamentoInput> & {
+    estornar(input: EstornarPagamentoInput): Promise<Resposta<EstornoDTO>>;
+  };
   readonly emprestimo: CrudApi<EmprestimoDTO, CriarEmprestimoInput, AtualizarEmprestimoInput> & {
     devolver(input: { id: number; dataDevolucao?: string }): Promise<Resposta<EmprestimoDTO>>;
     listarAbertos(): Promise<Resposta<EmprestimoDTO[]>>;

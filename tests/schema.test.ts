@@ -7,6 +7,7 @@ const TABELAS_ESPERADAS = [
   'alunos',
   'aulas',
   'emprestimos',
+  'estornos',
   'instrumentos',
   'instrumentos_estudo',
   'lembretes_log',
@@ -51,7 +52,7 @@ describe('migrations', () => {
       expect(novas).toBe(0);
 
       const versoes = new Migrador(banco).versoesAplicadas();
-      expect([...versoes].sort()).toEqual([1, 2]);
+      expect([...versoes].sort()).toEqual([1, 2, 3]);
     } finally {
       banco.close();
     }

@@ -42,7 +42,11 @@ export const CANAIS = {
   AULA_STATUS: { ALTERAR: 'aula:alterarStatus' },
   MENSALIDADE_NEGOCIO: {
     CALCULAR_SALDO: 'mensalidade:calcularSaldo',
-    LISTAR_ATRASADAS: 'mensalidade:listarAtrasadas'
+    LISTAR_ATRASADAS: 'mensalidade:listarAtrasadas',
+    CANCELAR: 'mensalidade:cancelar'
+  },
+  PAGAMENTO_NEGOCIO: {
+    ESTORNAR: 'pagamento:estornar'
   },
   EMPRESTIMO_NEGOCIO: {
     DEVOLVER: 'emprestimo:devolver',
@@ -77,6 +81,7 @@ export const TODOS_OS_CANAIS: readonly string[] = [
   ...Object.values(CANAIS.TRADUCAO),
   ...Object.values(CANAIS.AULA_STATUS),
   ...Object.values(CANAIS.MENSALIDADE_NEGOCIO),
+  ...Object.values(CANAIS.PAGAMENTO_NEGOCIO),
   ...Object.values(CANAIS.EMPRESTIMO_NEGOCIO),
   ...Object.values(CANAIS.PRODUTO_NEGOCIO),
   ...Object.values(CANAIS.LEMBRETE)

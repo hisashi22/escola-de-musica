@@ -206,6 +206,21 @@ export const atualizarPagamentoSchema = criarPagamentoSchema
   .extend({ id: idSchema })
   .strict();
 
+const justificativaObrigatoria = z.string().trim().min(3).max(500);
+
+export const cancelarMensalidadeSchema = z
+  .object({ id: idSchema, justificativa: justificativaObrigatoria })
+  .strict();
+
+export const estornarPagamentoSchema = z
+  .object({
+    pagamentoId: idSchema,
+    valorCents: inteiroPositivo,
+    justificativa: justificativaObrigatoria,
+    metodo: metodoPagamentoSchema.optional()
+  })
+  .strict();
+
 export const criarEmprestimoSchema = z
   .object({
     instrumentoId: idSchema,

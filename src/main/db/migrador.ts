@@ -1,5 +1,6 @@
 import sql001 from './migrations/001_init.sql?raw';
 import sql002 from './migrations/002_seed_instrumentos_estudo.sql?raw';
+import sql003 from './migrations/003_cancelamento_estorno.sql?raw';
 import type { Conexao } from './conexao';
 import { logger } from '../seguranca/logger';
 
@@ -12,7 +13,8 @@ export interface Migration {
 /** Ordem é a ordem de aplicação. Nunca reordenar migrations já publicadas. */
 const MIGRATIONS: readonly Migration[] = [
   { versao: 1, nome: '001_init', sql: sql001 },
-  { versao: 2, nome: '002_seed_instrumentos_estudo', sql: sql002 }
+  { versao: 2, nome: '002_seed_instrumentos_estudo', sql: sql002 },
+  { versao: 3, nome: '003_cancelamento_estorno', sql: sql003 }
 ];
 
 export class Migrador {
