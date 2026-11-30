@@ -49,12 +49,12 @@ A criação acontece em **uma transação**: `INSERT` em `emprestimos` + atualiz
 
 ## 4. Prazo padrão
 
-Hoje o modelo não tem campo de prazo e o service não calcula vencimento. Regra adotada para esta frente:
+O modelo não tem coluna de prazo; a regra vive no service. Regra adotada para esta frente:
 
 - **Prazo padrão:** 7 dias corridos contados da `dataSaida`.
 - `previsaoDevolucao = dataSaida + 7 dias` (calculada, não persistida).
 - O prazo é uma referência funcional; a escola pode combinar prazo diferente e registrar em `observacao`.
-- Se a Anna precisar exibir prazo/atraso na tela, será necessário campo calculado no DTO — pedido registrado em `docs/integracoes/contratos-necessarios.md`. Não alteramos a tela nem o DTO sem alinhamento.
+- O Hisashi aprovou os campos calculados `previsaoDevolucao` e `atrasado` no `EmprestimoDTO` sem nova coluna. O `ServicoPrazoEmprestimo` preenche os campos em `obter`, `listar`, `listarAbertos` e `criar`. A tela da Anna não foi alterada.
 
 Decisão adotada **D-AJ6**.
 
@@ -70,7 +70,7 @@ Regra adotada:
 - Na devolução, o responsável deve registrar em `observacao` o motivo do atraso e o estado do bem.
 - Reincidência é tratada administrativamente fora do sistema (conversa com aluno/responsável).
 
-Decisão adotada **D-AJ7** (confirmar prazo de 7 dias e ausência de penalidade automática).
+Decisão adotada **D-AJ7** e aprovada pelo Hisashi na issue #8: prazo de 7 dias, sem penalidade automática.
 
 ---
 

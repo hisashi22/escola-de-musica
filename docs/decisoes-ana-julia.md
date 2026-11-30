@@ -56,3 +56,17 @@ O cálculo de preço em BRL foi encapsulado em `ServicoPrecificacao` (`src/main/
 ## 6. Resultado da confirmação
 
 A Ana Júlia respondeu **"pode seguir"** em 30/11/2026. Todos os itens D-AJ1 a D-AJ16 estão adotados conforme o default/sugestão da tabela. D-AJ17, D-AJ18 e D-AJ19 estão resolvidos: identidade configurada, branch publicada com PR #7 e `willcotil` já presente como colaborador com permissão `write`.
+
+---
+
+## 7. Aprovação do Hisashi para contratos (issue #8)
+
+Em 30/11/2026, comentário `7281631284` da issue #8, o Hisashi aprovou por escrito:
+
+| ID | Definição aprovada | Perfis |
+| --- | --- | --- |
+| D-AJ20 | `mensalidade:cancelar` com justificativa obrigatória, registrando data, usuário e justificativa, sem apagar o registro | `admin` + `recepcionista` |
+| D-AJ21 | `pagamento:estornar` com valor máximo = pago − estornos anteriores, justificativa obrigatória e vínculo com o pagamento original | somente `admin` |
+| D-AJ22 | `previsaoDevolucao` e `atrasado` como campos calculados no DTO, sem coluna nova | — |
+
+Ele também autorizou alterações nos contratos compartilhados, IPC, preload e migrations. A implementação ficou no branch `feat/financeiro-integracoes-ana-julia-2`, com migration `003_cancelamento_estorno`, novas ações `cancelar`/`estornar` no RBAC e testes com mocks. A tela da Anna não foi alterada.
