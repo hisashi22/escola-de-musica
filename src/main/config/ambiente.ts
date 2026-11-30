@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 
 const ambienteSchema = z.object({
-  APP_DB_PATH: z.string().min(1, 'APP_DB_PATH é obrigatório'),
+  APP_DB_PATH: z.string().min(1, 'APP_DB_PATH é obrigatório').default('./dados/escola.db'),
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   BCRYPT_ROUNDS: z.coerce.number().int().min(8).max(16).default(12),
   LOG_NIVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),

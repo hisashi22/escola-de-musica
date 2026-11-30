@@ -10,7 +10,7 @@
 
 | Variável | Obrigatória | Finalidade | Ausência |
 | --- | --- | --- | --- |
-| `APP_DB_PATH` | sim | caminho do arquivo SQLite | startup falha com mensagem clara |
+| `APP_DB_PATH` | não | caminho do arquivo SQLite | default `./dados/escola.db` |
 | `NODE_ENV` | não | ambiente de execução (`development`, `production`, `test`) | default `development` |
 | `BCRYPT_ROUNDS` | não | custo do hash de senha | default `12` |
 | `LOG_NIVEL` | não | nível de log do main | default `info` |

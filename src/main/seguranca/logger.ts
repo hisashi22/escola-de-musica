@@ -40,9 +40,12 @@ export function sanitizar(valor: unknown, chave?: string): unknown {
   return '[NÃO SERIALIZÁVEL]';
 }
 
-function mensagemSegura(valor: unknown): string {
-  const saneado = sanitizar(valor);
-  return typeof saneado === 'string' ? saneado : JSON.stringify(saneado);
+/** `Error` não tem propriedades enumeráveis; sem isso o log mostrava `{}`. */
+function detalhesErro(erro: unknown): unknown {
+  if (erro instanceof Error) {
+    return { nome: erro.name, mensagem: erro.message };
+  }
+  return sanitizar(erro);
 }
 
 export const logger = {
@@ -55,7 +58,7 @@ export const logger = {
   error(mensagem: string, erro?: unknown, contexto: Record<string, unknown> = {}): void {
     console.error(`[ERROR] ${mensagem}`, {
       ...(sanitizar(contexto) as Record<string, unknown>),
-      ...(erro === undefined ? {} : { erro: mensagemSegura(erro) })
+      ...(erro === undefined ? {} : { erro: detalhesErro(erro) })
     });
   }
 };
