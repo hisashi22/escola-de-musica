@@ -6,7 +6,7 @@ import {
   RepositorioProfessores
 } from './cadastros';
 import { RepositorioAulas, RepositorioMatriculas, RepositorioTurmas } from './ensino';
-import { RepositorioMensalidades, RepositorioPagamentos } from './financeiro';
+import { RepositorioEstornos, RepositorioMensalidades, RepositorioPagamentos } from './financeiro';
 import {
   RepositorioEmprestimos,
   RepositorioLembretesLog,
@@ -25,6 +25,7 @@ export class Repositorios {
   readonly aulas: RepositorioAulas;
   readonly mensalidades: RepositorioMensalidades;
   readonly pagamentos: RepositorioPagamentos;
+  readonly estornos: RepositorioEstornos;
   readonly emprestimos: RepositorioEmprestimos;
   readonly produtos: RepositorioProdutos;
   readonly usuarios: RepositorioUsuarios;
@@ -40,6 +41,7 @@ export class Repositorios {
     this.aulas = new RepositorioAulas(banco);
     this.mensalidades = new RepositorioMensalidades(banco);
     this.pagamentos = new RepositorioPagamentos(banco);
+    this.estornos = new RepositorioEstornos(banco);
     this.emprestimos = new RepositorioEmprestimos(banco);
     this.produtos = new RepositorioProdutos(banco);
     this.usuarios = new RepositorioUsuarios(banco);

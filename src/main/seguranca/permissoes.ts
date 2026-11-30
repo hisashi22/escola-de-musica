@@ -27,7 +27,9 @@ export type Acao =
   | 'excluir'
   | 'consultar'
   | 'traduzir'
-  | 'processar';
+  | 'processar'
+  | 'cancelar'
+  | 'estornar';
 
 interface Regra {
   readonly recursos: readonly Recurso[];
@@ -61,7 +63,9 @@ const TODAS_AS_ACOES: readonly Acao[] = [
   'excluir',
   'consultar',
   'traduzir',
-  'processar'
+  'processar',
+  'cancelar',
+  'estornar'
 ];
 
 /**
@@ -99,7 +103,9 @@ const MATRIZ: Readonly<Record<Perfil, readonly Regra[]>> = {
     },
     { recursos: ['cep', 'cotacao'], acoes: ['consultar'] },
     { recursos: ['traducao'], acoes: ['traduzir'] },
-    { recursos: ['lembrete'], acoes: ['listar'] }
+    { recursos: ['lembrete'], acoes: ['listar'] },
+    // Issue #8: cancelar mensalidade é permissão específica; estorno fica só no admin.
+    { recursos: ['mensalidade'], acoes: ['cancelar'] }
   ]
 };
 

@@ -110,8 +110,10 @@ A sessão fica no processo main, indexada por `webContents.id`; o renderer não 
 
 | Canal | Entrada | Saída | Regra |
 | --- | --- | --- | --- |
-| `mensalidade:calcularSaldo` | `{ mensalidadeId: number }` | `Resposta<SaldoMensalidadeDTO>` | soma pagamentos; recalcula status |
+| `mensalidade:calcularSaldo` | `{ mensalidadeId: number }` | `Resposta<SaldoMensalidadeDTO>` | leitura pura: soma pagamentos menos estornos; não persiste status |
 | `mensalidade:listarAtrasadas` | `{ ate?: string }` (ISO date) | `Resposta<Array<{ aluno: AlunoDTO; mensalidade: MensalidadeDTO; saldo: SaldoMensalidadeDTO }>>` | vencida e saldo > 0 |
+| `mensalidade:cancelar` | `{ id: number; justificativa: string }` | `Resposta<MensalidadeDTO>` | grava data/hora, usuário e justificativa; `cancelada` é terminal; `admin` + `recepcionista` |
+| `pagamento:estornar` | `{ pagamentoId: number; valorCents: number; justificativa: string; metodo?: MetodoPagamento }` | `Resposta<EstornoDTO>` | máximo = pago − estornos anteriores; recalcula status na transação; somente `admin` |
 | `emprestimo:devolver` | `{ id: number; dataDevolucao?: string }` | `Resposta<EmprestimoDTO>` | transação: data + disponibilidade |
 | `emprestimo:listarAbertos` | nenhuma | `Resposta<EmprestimoDTO[]>` | `data_devolucao IS NULL` |
 | `aula:alterarStatus` | `{ id: number; status: 'agendada' \| 'realizada' \| 'reposicao' \| 'cancelada' }` | `Resposta<AulaDTO>` | cancelada não gera lembrete |
@@ -157,8 +159,11 @@ interface ApiRenderer {
   readonly mensalidade: CrudApi<MensalidadeDTO, CriarMensalidadeInput, AtualizarMensalidadeInput> & {
     calcularSaldo(input: { mensalidadeId: number }): Promise<Resposta<SaldoMensalidadeDTO>>;
     listarAtrasadas(input: { ate?: string }): Promise<Resposta<ListaAtrasadosDTO[]>>;
+    cancelar(input: CancelarMensalidadeInput): Promise<Resposta<MensalidadeDTO>>;
   };
-  readonly pagamento: CrudApi<PagamentoDTO, CriarPagamentoInput, AtualizarPagamentoInput>;
+  readonly pagamento: CrudApi<PagamentoDTO, CriarPagamentoInput, AtualizarPagamentoInput> & {
+    estornar(input: EstornarPagamentoInput): Promise<Resposta<EstornoDTO>>;
+  };
   readonly emprestimo: CrudApi<EmprestimoDTO, CriarEmprestimoInput, AtualizarEmprestimoInput> & {
     devolver(input: { id: number; dataDevolucao?: string }): Promise<Resposta<EmprestimoDTO>>;
     listarAbertos(): Promise<Resposta<EmprestimoDTO[]>>;

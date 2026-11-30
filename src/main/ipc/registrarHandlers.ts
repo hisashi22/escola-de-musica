@@ -41,6 +41,13 @@ function idDoEvento(evento: unknown): number {
   return id;
 }
 
+function idDoUsuario(usuario: UsuarioDTO | undefined): number {
+  if (!usuario) {
+    throw new ErroDeDominio('NAO_AUTENTICADO', 'Sessão necessária para esta operação.');
+  }
+  return usuario.id;
+}
+
 /**
  * Registra todos os canais. Fora de auth, nenhum handler roda sem sessão válida
  * e autorização RBAC; o escopo de professor é aplicado antes e depois do service.
@@ -149,6 +156,16 @@ export function registrarHandlers(
     CANAIS.MENSALIDADE_NEGOCIO.LISTAR_ATRASADAS,
     { acao: 'listar', recurso: 'mensalidade' },
     (entrada) => servicos.mensalidades.listarAtrasadas(entrada)
+  );
+  registrar(
+    CANAIS.MENSALIDADE_NEGOCIO.CANCELAR,
+    { acao: 'cancelar', recurso: 'mensalidade' },
+    (entrada, usuario) => servicos.mensalidades.cancelar(entrada, idDoUsuario(usuario))
+  );
+  registrar(
+    CANAIS.PAGAMENTO_NEGOCIO.ESTORNAR,
+    { acao: 'estornar', recurso: 'pagamento' },
+    (entrada, usuario) => servicos.pagamentos.estornar(entrada, idDoUsuario(usuario))
   );
   registrar(CANAIS.EMPRESTIMO_NEGOCIO.DEVOLVER, { acao: 'editar', recurso: 'emprestimo' }, (entrada) =>
     servicos.emprestimos.devolver(entrada)

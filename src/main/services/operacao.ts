@@ -26,6 +26,7 @@ import type {
 import { erroConflito, erroValidacao } from '../erros';
 import type { ServicoCotacao } from '../integracoes/contratos';
 import type { ContextoServicos } from './contexto';
+import { ServicoPrazoEmprestimo } from './emprestimos';
 import { ServicoPrecificacao } from './precificacao';
 import { ServicoCrud } from './ServicoCrud';
 
@@ -44,9 +45,20 @@ export class ServicoEmprestimos extends ServicoCrud<
     observacao: 'observacao'
   } as const;
 
+  private readonly prazos: ServicoPrazoEmprestimo;
+
   constructor(private readonly ctx: ContextoServicos) {
     super();
     this.repositorio = ctx.repositorios.emprestimos;
+    this.prazos = new ServicoPrazoEmprestimo(ctx.relogio);
+  }
+
+  listar(filtro: unknown = {}): EmprestimoDTO[] {
+    return super.listar(filtro).map((emprestimo) => this.prazos.decorar(emprestimo));
+  }
+
+  obter(id: unknown): EmprestimoDTO {
+    return this.prazos.decorar(super.obter(id));
   }
 
   criar(entrada: unknown): EmprestimoDTO {
@@ -89,7 +101,7 @@ export class ServicoEmprestimos extends ServicoCrud<
   }
 
   listarAbertos(): EmprestimoDTO[] {
-    return this.repositorio.listarAbertos();
+    return this.repositorio.listarAbertos().map((emprestimo) => this.prazos.decorar(emprestimo));
   }
 
   devolver(entrada: unknown): EmprestimoDTO {

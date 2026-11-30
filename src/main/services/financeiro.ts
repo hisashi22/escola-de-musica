@@ -2,8 +2,10 @@ import {
   atualizarMensalidadeSchema,
   atualizarPagamentoSchema,
   calcularSaldoSchema,
+  cancelarMensalidadeSchema,
   criarMensalidadeSchema,
   criarPagamentoSchema,
+  estornarPagamentoSchema,
   listarAtrasadasSchema
 } from '../../shared/schemas';
 import type {
@@ -11,13 +13,14 @@ import type {
   AtualizarPagamentoInput,
   CriarMensalidadeInput,
   CriarPagamentoInput,
+  EstornoDTO,
   ListaAtrasadosDTO,
   MensalidadeDTO,
   PagamentoDTO,
   SaldoMensalidadeDTO,
   StatusMensalidade
 } from '../../shared/tipos';
-import { erroValidacao } from '../erros';
+import { erroConflito, erroNaoEncontrado, erroValidacao } from '../erros';
 import type { ContextoServicos } from './contexto';
 import { diasEntre } from './relogio';
 import { ServicoCrud } from './ServicoCrud';
@@ -82,6 +85,24 @@ export class ServicoMensalidades extends ServicoCrud<
     return this.saldo(this.obter(mensalidadeId));
   }
 
+  /** Cancelamento definido na issue #8: auditoria, sem apagar o registro. */
+  cancelar(entrada: unknown, usuarioId: number): MensalidadeDTO {
+    const { id, justificativa } = cancelarMensalidadeSchema.parse(entrada);
+    return this.repositorio.transacionar(() => {
+      const mensalidade = this.obter(id);
+      if (mensalidade.status === 'cancelada') {
+        throw erroConflito('Esta mensalidade já está cancelada.');
+      }
+
+      this.repositorio.registrarCancelamento(id, {
+        canceladaEm: this.ctx.relogio.agoraIso(),
+        usuarioId,
+        justificativa
+      });
+      return this.obter(id);
+    });
+  }
+
   listarAtrasadas(entrada: unknown = {}): ListaAtrasadosDTO[] {
     const { ate } = listarAtrasadasSchema.parse(entrada);
     const limite = ate ?? this.ctx.relogio.hoje();
@@ -111,7 +132,9 @@ export class ServicoMensalidades extends ServicoCrud<
   }
 
   private saldo(mensalidade: MensalidadeDTO): SaldoMensalidadeDTO {
-    const pagoCents = this.ctx.repositorios.pagamentos.somarPorMensalidade(mensalidade.id);
+    const pagoBrutoCents = this.ctx.repositorios.pagamentos.somarPorMensalidade(mensalidade.id);
+    const estornadoCents = this.ctx.repositorios.estornos.somarPorMensalidade(mensalidade.id);
+    const pagoCents = Math.max(0, pagoBrutoCents - estornadoCents);
     const saldoCents = Math.max(0, mensalidade.valorCents - pagoCents);
     const hoje = this.ctx.relogio.hoje();
     const vencida = mensalidade.vencimento < hoje;
@@ -197,11 +220,22 @@ export class ServicoPagamentos extends ServicoCrud<
     id: number,
     dados: AtualizarPagamentoInput
   ): Record<string, never> {
+    const anterior = this.obter(id);
+    const estornado = this.ctx.repositorios.estornos.somarPorPagamento(id);
+
     if (dados.mensalidadeId !== undefined) {
       this.validarMensalidade(dados.mensalidadeId);
     }
+    if (estornado > 0) {
+      if (dados.mensalidadeId !== undefined && dados.mensalidadeId !== anterior.mensalidadeId) {
+        throw erroValidacao('Pagamento com estorno não pode mudar de mensalidade.');
+      }
+      if (dados.valorPagoCents !== undefined && dados.valorPagoCents < estornado) {
+        throw erroValidacao('Valor do pagamento não pode ser menor que o total estornado.');
+      }
+    }
     if (dados.valorPagoCents !== undefined) {
-      const mensalidadeId = dados.mensalidadeId ?? this.obter(id).mensalidadeId;
+      const mensalidadeId = dados.mensalidadeId ?? anterior.mensalidadeId;
       this.validarValorPagamento(mensalidadeId, dados.valorPagoCents, id);
     }
     return {};
@@ -217,9 +251,44 @@ export class ServicoPagamentos extends ServicoCrud<
 
   excluir(id: unknown): { id: number } {
     const anterior = this.obter(id);
+    if (this.ctx.repositorios.estornos.somarPorPagamento(anterior.id) > 0) {
+      throw erroConflito('Não é possível excluir um pagamento que possui estorno.');
+    }
     const resultado = super.excluir(id);
     this.recalcular(anterior.mensalidadeId);
     return resultado;
+  }
+
+  /** Estorno dedicado: valor positivo, limitado ao pago ainda não estornado. */
+  estornar(entrada: unknown, usuarioId: number): EstornoDTO {
+    const { pagamentoId, valorCents, justificativa, metodo } =
+      estornarPagamentoSchema.parse(entrada);
+
+    return this.repositorio.transacionar(() => {
+      const pagamento = this.obter(pagamentoId);
+      const disponivelCents =
+        pagamento.valorPagoCents - this.ctx.repositorios.estornos.somarPorPagamento(pagamentoId);
+
+      if (valorCents > disponivelCents) {
+        throw erroValidacao('Valor excede o saldo disponível para estorno.');
+      }
+
+      const estornoId = this.ctx.repositorios.estornos.criar({
+        pagamento_id: pagamentoId,
+        valor_cents: valorCents,
+        data_estorno: this.ctx.relogio.hoje(),
+        usuario_id: usuarioId,
+        justificativa,
+        ...(metodo === undefined ? {} : { metodo })
+      });
+
+      this.recalcular(pagamento.mensalidadeId);
+      const criado = this.ctx.repositorios.estornos.obter(estornoId);
+      if (!criado) {
+        throw erroNaoEncontrado('Estorno');
+      }
+      return criado;
+    });
   }
 
   private validarValorPagamento(
@@ -232,10 +301,17 @@ export class ServicoPagamentos extends ServicoCrud<
       throw erroValidacao('Mensalidade inexistente.');
     }
 
-    const pagoCents = this.ctx.repositorios.pagamentos.somarPorMensalidade(mensalidadeId);
+    const pagoBrutoCents = this.ctx.repositorios.pagamentos.somarPorMensalidade(mensalidadeId);
+    const estornadoCents = this.ctx.repositorios.estornos.somarPorMensalidade(mensalidadeId);
     const valorAnterior =
       pagamentoId === undefined ? 0 : this.obter(pagamentoId).valorPagoCents;
-    const saldoCents = Math.max(0, mensalidade.valorCents - (pagoCents - valorAnterior));
+    const estornadoDoPagamento =
+      pagamentoId === undefined ? 0 : this.ctx.repositorios.estornos.somarPorPagamento(pagamentoId);
+    const dosOutrosCents = Math.max(
+      0,
+      pagoBrutoCents - valorAnterior - (estornadoCents - estornadoDoPagamento)
+    );
+    const saldoCents = Math.max(0, mensalidade.valorCents - dosOutrosCents);
 
     if (valorPagoCents > saldoCents) {
       throw erroValidacao('Valor excede o saldo em aberto da mensalidade.');

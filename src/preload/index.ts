@@ -4,6 +4,7 @@ import type {
   AlunoDTO,
   ApiRenderer,
   AulaDTO,
+  CancelarMensalidadeInput,
   ConsultarCotacaoInput,
   CotacaoDTO,
   CriarAlunoInput,
@@ -21,6 +22,8 @@ import type {
   CrudApi,
   EmprestimoDTO,
   EnderecoDTO,
+  EstornoDTO,
+  EstornarPagamentoInput,
   InstrumentoDTO,
   InstrumentoEstudoDTO,
   ListaAtrasadosDTO,
@@ -121,9 +124,15 @@ const api: ApiRenderer = {
     ),
     listarAtrasadas: invocarCom<{ ate?: string }, ListaAtrasadosDTO[]>(
       CANAIS.MENSALIDADE_NEGOCIO.LISTAR_ATRASADAS
+    ),
+    cancelar: invocarCom<CancelarMensalidadeInput, MensalidadeDTO>(
+      CANAIS.MENSALIDADE_NEGOCIO.CANCELAR
     )
   },
-  pagamento: crud<PagamentoDTO, CriarPagamentoInput, AtualizarPagamentoInput>(CANAIS.PAGAMENTO),
+  pagamento: {
+    ...crud<PagamentoDTO, CriarPagamentoInput, AtualizarPagamentoInput>(CANAIS.PAGAMENTO),
+    estornar: invocarCom<EstornarPagamentoInput, EstornoDTO>(CANAIS.PAGAMENTO_NEGOCIO.ESTORNAR)
+  },
   emprestimo: {
     ...crud<EmprestimoDTO, CriarEmprestimoInput, AtualizarEmprestimoInput>(CANAIS.EMPRESTIMO),
     devolver: invocarCom<{ id: number; dataDevolucao?: string }, EmprestimoDTO>(

@@ -48,7 +48,7 @@ Regras derivadas:
 | Vencida, saldo zero | `paga` | não | 0 |
 | Cancelada | `cancelada` | não | 0 |
 
-`cancelada` é **terminal** para o cálculo: nenhum recálculo a transforma em `aberta`, `paga` ou `atrasada`. Hoje o código preserva o status quando ele já está gravado como cancelado; a forma de registrar o cancelamento ainda precisa de contrato (ver item 6).
+`cancelada` é **terminal** para o cálculo: nenhum recálculo a transforma em `aberta`, `paga` ou `atrasada`. O serviço preserva o status e o cancelamento é registrado pelo canal `mensalidade:cancelar` (ver item 6).
 
 ---
 
@@ -56,7 +56,7 @@ Regras derivadas:
 
 - É permitido registrar quantos pagamentos parciais forem necessários para uma mesma mensalidade.
 - Cada pagamento registra `valorPagoCents > 0`, `dataPagamento`, `metodo` (`pix`, `dinheiro`, `cartao`, `boleto`, `outro`) e `observacao` opcional.
-- A quitação acontece quando `pagoCents >= valorCents`; o status passa a `paga` e o saldo em aberto vira zero.
+- A quitação acontece quando `pagoCents >= valorCents`, onde `pagoCents` já desconta os estornos registrados; o status passa a `paga` e o saldo em aberto vira zero.
 - Não existe "status parcial" no enum do backend. Para a interface, **parcial** é apenas um rótulo visual derivado de `pagoCents > 0 && saldoCents > 0` — alinhado ao item N4 de `docs/interface/contratos-necessarios.md`. Não proponho novo valor de enum.
 
 **Pagamento acima do saldo:** **rejeitado** com `VALIDATION_ERROR` quando `valorPagoCents > saldoCents`. A validação considera pagamentos anteriores e, numa atualização, o valor anterior do próprio lançamento. Decisão adotada **D-AJ2**; implementada em `ServicoPagamentos`.
@@ -66,21 +66,24 @@ Regras derivadas:
 ## 5. Correção e estorno
 
 - A exclusão de pagamento é permitida no contrato, mas a matriz RBAC restringe a operação a `admin` (decisão 51 do Hisashi). A recepcionista não apaga lançamento.
-- `valorPagoCents` é obrigatoriamente positivo, então **hoje não é possível registrar um pagamento negativo** para estornar. A sugestão da decisão 51 ("novo pagamento de valor negativo") não é executável com o schema atual.
-- Sugestão: criar uma operação de estorno com valor, motivo e registro de auditoria, sem apagar o pagamento original. Detalhes em `docs/integracoes/contratos-necessarios.md`. Decisão adotada **D-AJ3**.
+- `valorPagoCents` continua obrigatoriamente positivo: a correção usa a operação dedicada `pagamento:estornar`, aprovada pelo Hisashi na issue #8. Decisão adotada **D-AJ3**.
+- O estorno registra valor positivo em `estornos`, com data, usuário responsável e justificativa obrigatória (3–500 caracteres). O valor máximo é o pago original menos estornos anteriores.
+- O pagamento original **não é apagado** e não pode ser excluído enquanto houver estorno. O status da mensalidade é recalculado na mesma transação, considerando o pago efetivo.
+- Permissão: somente `admin` (definição do Hisashi; a sugestão inicial de `recepcionista` registrar foi ajustada).
 
 ---
 
 ## 6. Cancelamento de mensalidade
 
 - O enum `StatusMensalidade` já contém `cancelada` e o service a preserva.
-- O schema de criação/atualização **não aceita `status`** e não existe canal `mensalidade:cancelar`. Portanto, hoje não há forma funcional de cancelar uma mensalidade pelo sistema.
+- O canal `mensalidade:cancelar({ id, justificativa })` foi aprovado e implementado; o schema genérico de atualização **continua sem aceitar `status`**.
 - Regra adotada:
   - cancelar não apaga pagamentos já registrados;
   - o saldo fica congelado e não entra em cobrança;
   - estorno, se necessário, segue o fluxo do item 5;
-  - a mensalidade cancelada continua no histórico, inclusive para conferência.
-- Necessidade de contrato descrita em `docs/integracoes/contratos-necessarios.md`. Decisão adotada **D-AJ4**.
+  - a mensalidade cancelada continua no histórico, inclusive para conferência;
+  - ao cancelar são gravados data/hora, usuário responsável e justificativa; um segundo cancelamento retorna `CONFLITO`.
+- Permissão: `admin` e `recepcionista` (definição do Hisashi). Decisão adotada **D-AJ4**; contrato em `docs/integracoes/contratos-necessarios.md`.
 
 ---
 
